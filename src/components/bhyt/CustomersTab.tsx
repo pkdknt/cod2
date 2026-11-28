@@ -191,11 +191,6 @@ export default function CustomersTab({
             <option value="Tăng mới">Tăng mới</option>
           </Select>
         </div>
-        <div className="flex items-end gap-2">
-          <Button variant="primary" size="md" className="flex-1" icon={<Upload className="h-4 w-4" />} onClick={onImport}>
-            Nhập Excel
-          </Button>
-        </div>
       </FilterBar>
 
       <TableShell

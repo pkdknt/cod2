@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error('Lỗi khi nhập dữ liệu BHYT:', error);
-    return NextResponse.json({ success: false, message: 'Lỗi server' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Lỗi server khi nhập dữ liệu BHYT';
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

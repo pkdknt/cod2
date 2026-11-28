@@ -220,13 +220,16 @@ export class BhytService {
     const normalized = items.filter((r) => r.hoTen || r.maBHXH).map((r) => normalizeRecord(r));
     const batch = deduplicateCustomers(normalized);
 
-    const cards = batch.records.map((r) => r.maBHXH).filter(Boolean) as string[];
-    const ids = batch.records.map((r) => r.cccd).filter(Boolean) as string[];
+    const cards = [...new Set(batch.records.map((r) => r.maBHXH).filter(Boolean))] as string[];
+    const ids = [...new Set(batch.records.map((r) => r.cccd).filter(Boolean))] as string[];
+    
+    const orConditions: Record<string, unknown>[] = [];
+    if (cards.length) orConditions.push({ maBHXH: { $in: cards } });
+    if (ids.length) orConditions.push({ cccd: { $in: ids } });
+
     const existing: BhytCustomerRecord[] =
-      cards.length || ids.length
-        ? ((await BhytCustomer.find({
-            $or: [{ maBHXH: { $in: cards } }, { cccd: { $in: ids } }],
-          }).lean()) as unknown as BhytCustomerRecord[])
+      orConditions.length > 0
+        ? ((await BhytCustomer.find(orConditions.length > 1 ? { $or: orConditions } : orConditions[0]).lean()) as unknown as BhytCustomerRecord[])
         : [];
 
     const usedExisting = new Set<string>();
@@ -236,26 +239,42 @@ export class BhytService {
 
     for (const incoming of batch.records) {
       const match = existing.find(
-        (e) => !usedExisting.has(e._id) && isSameCustomer(e, incoming as unknown as BhytCustomerRecord)
+        (e) => !usedExisting.has(String(e._id)) && isSameCustomer(e, incoming as unknown as BhytCustomerRecord)
       );
       if (match) {
-        usedExisting.add(match._id);
+        usedExisting.add(String(match._id));
         const doc = withDerivedWorkflow(
           mergeDuplicateRecords(match, incoming as unknown as BhytCustomerRecord)
         );
-        updates.push({ id: match._id, doc });
+        updates.push({ id: String(match._id), doc });
         merged++;
       } else if (incoming.hoTen) {
         inserts.push(withDerivedWorkflow({ ...incoming }));
       }
     }
 
-    if (inserts.length) await BhytCustomer.insertMany(inserts, { ordered: false });
+    if (inserts.length) {
+      try {
+        await BhytCustomer.insertMany(inserts, { ordered: false });
+      } catch (err: unknown) {
+        const bulkErr = err as { code?: number; name?: string };
+        if (bulkErr.name !== 'MongoBulkWriteError' && bulkErr.code !== 11000) {
+          throw err;
+        }
+      }
+    }
     if (updates.length) {
-      await BhytCustomer.bulkWrite(
-        updates.map((u) => ({ updateOne: { filter: { _id: u.id }, update: { $set: u.doc } } })),
-        { ordered: false }
-      );
+      try {
+        await BhytCustomer.bulkWrite(
+          updates.map((u) => ({ updateOne: { filter: { _id: u.id }, update: { $set: u.doc } } })),
+          { ordered: false }
+        );
+      } catch (err: unknown) {
+        const bulkErr = err as { code?: number; name?: string };
+        if (bulkErr.name !== 'MongoBulkWriteError' && bulkErr.code !== 11000) {
+          throw err;
+        }
+      }
     }
 
     return {

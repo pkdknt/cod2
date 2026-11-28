@@ -52,7 +52,8 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error('Lỗi khi lưu khách hàng BHYT:', error);
-    return NextResponse.json({ success: false, message: 'Lỗi server' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Lỗi server khi lưu khách hàng BHYT';
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 

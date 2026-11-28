@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { ClipboardList, Download, LayoutDashboard, Settings, Users } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ClipboardList, LayoutDashboard, Settings, Upload, Users } from 'lucide-react';
 import Tabs from '@/components/ui/Tabs';
 import Card, { CardHeader } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -29,6 +29,8 @@ export default function BhytPage() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('overview');
   const [showImport, setShowImport] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [editing, setEditing] = useState<Partial<BhytCustomerRecord> | null>(null);
   const [stats, setStats] = useState<BhytStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -117,10 +119,30 @@ export default function BhytPage() {
     }
   };
 
-  const openImport = () => setShowImport(true);
+  const openImport = () => {
+    fileInputRef.current?.click();
+  };
+
+  const onFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) {
+      setSelectedFile(f);
+      setShowImport(true);
+    }
+    e.target.value = '';
+  };
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Ẩn file input để kích hoạt bằng nút duy nhất */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.ods"
+        className="hidden"
+        onChange={onFilePicked}
+      />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-ink md:text-2xl">
@@ -130,7 +152,7 @@ export default function BhytPage() {
             Theo dõi hạn thẻ, chăm sóc khách hàng và gửi tin nhắn nhắc gia hạn.
           </p>
         </div>
-        <Button variant="primary" icon={<Download className="h-4 w-4" />} onClick={openImport}>
+        <Button variant="primary" icon={<Upload className="h-4 w-4" />} onClick={openImport}>
           Nhập Excel
         </Button>
       </div>
@@ -208,7 +230,11 @@ export default function BhytPage() {
 
       <ImportBhytModal
         open={showImport}
-        onClose={() => setShowImport(false)}
+        file={selectedFile}
+        onClose={() => {
+          setShowImport(false);
+          setSelectedFile(null);
+        }}
         onImported={() => {
           list.refresh();
           fetchStats();

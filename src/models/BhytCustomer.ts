@@ -58,7 +58,7 @@ const BhytCustomerSchema = new Schema<IBhytCustomer>(
     ghiChu: { type: String },
     workflowStatus: { type: String },
   },
-  { timestamps: true }
+  { timestamps: true, autoIndex: false }
 );
 
 // Query patterns: sort/scan by card expiry, look up by card/ID code, search by name/phone.
