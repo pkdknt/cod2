@@ -109,6 +109,19 @@ export default function BhytPage() {
     fetchStats();
   };
 
+  const handleDeleteAll = async () => {
+    const res = await fetch('/api/bhyt?all=true', { method: 'DELETE' });
+    const result = await res.json();
+    if (!res.ok) {
+      toast(result.message || 'Lỗi khi xóa toàn bộ dữ liệu', 'error');
+      return;
+    }
+    toast(result.message || 'Đã xóa toàn bộ dữ liệu BHYT.', 'success');
+    list.setSelectedIds([]);
+    list.refresh();
+    fetchStats();
+  };
+
   const saveSettings = () => {
     try {
       window.localStorage.setItem(TEMPLATE_KEY, template);
@@ -179,6 +192,7 @@ export default function BhytPage() {
           onSave={handleSave}
           onDelete={handleDelete}
           onDeleteSelected={handleDeleteSelected}
+          onDeleteAll={handleDeleteAll}
           onImport={openImport}
         />
       )}

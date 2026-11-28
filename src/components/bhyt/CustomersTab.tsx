@@ -74,6 +74,7 @@ interface CustomersTabProps {
   onEditingChange: (value: Partial<BhytCustomerRecord> | null) => void;
   onDelete: (id: string) => void;
   onDeleteSelected: (ids: string[]) => void;
+  onDeleteAll: () => Promise<void>;
   onSave: (data: Partial<BhytCustomerRecord>) => Promise<void>;
   onImport: () => void;
 }
@@ -84,12 +85,16 @@ export default function CustomersTab({
   onEditingChange,
   onDelete,
   onDeleteSelected,
+  onDeleteAll,
   onSave,
   onImport,
 }: CustomersTabProps) {
   const { toast } = useToast();
   const [confirmIds, setConfirmIds] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteAll, setShowDeleteAll] = useState(false);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   /** Fetch every matching row (not just the visible page) for a complete export. */
   const fetchAllRows = async (): Promise<BhytCustomerRecord[]> => {
@@ -199,13 +204,46 @@ export default function CustomersTab({
             <span className="text-xs font-semibold text-ink-muted">
               Tổng cộng <strong className="text-primary-strong">{pagination.totalFiltered}</strong> khách hàng
             </span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" size="sm" icon={<Download className="h-3.5 w-3.5" />} onClick={handleExportXlsx}>
                 Xuất Excel
               </Button>
               <Button variant="secondary" size="sm" onClick={handleExportCsv}>
                 Xuất CSV
               </Button>
+
+              {!showDeleteAll ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-ink-muted hover:text-danger text-[11px]"
+                  icon={<Trash2 className="h-3.5 w-3.5" />}
+                  onClick={() => setShowDeleteAll(true)}
+                  title="Mở nút xóa toàn bộ dữ liệu"
+                >
+                  Xóa toàn bộ (Đang ẩn)
+                </Button>
+              ) : (
+                <div className="flex items-center gap-1 rounded-lg border border-red-200 bg-red-50/70 p-0.5">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    icon={<Trash2 className="h-3.5 w-3.5" />}
+                    onClick={() => setConfirmDeleteAll(true)}
+                  >
+                    Xóa toàn bộ
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-ink-muted hover:text-ink text-[11px] px-2"
+                    onClick={() => setShowDeleteAll(false)}
+                    title="Đóng nút xóa toàn bộ"
+                  >
+                    Ẩn lại
+                  </Button>
+                </div>
+              )}
             </div>
           </>
         }
@@ -390,6 +428,35 @@ export default function CustomersTab({
           if (confirmIds.length === 1) onDelete(confirmIds[0]);
           else onDeleteSelected(confirmIds);
           setConfirmIds(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteAll}
+        title="Xác nhận xóa toàn bộ dữ liệu"
+        message={
+          <div className="space-y-2">
+            <p className="font-bold text-rose-600">
+              ⚠️ CẢNH BÁO: Thao tác này sẽ xóa vĩnh viễn và không thể khôi phục!
+            </p>
+            <p>
+              Bạn có chắc chắn muốn xóa TOÀN BỘ dữ liệu khách hàng BHYT trong hệ thống không?
+            </p>
+          </div>
+        }
+        tone="danger"
+        confirmLabel="Xóa toàn bộ"
+        loading={deletingAll}
+        onCancel={() => setConfirmDeleteAll(false)}
+        onConfirm={async () => {
+          setDeletingAll(true);
+          try {
+            await onDeleteAll();
+            setConfirmDeleteAll(false);
+            setShowDeleteAll(false);
+          } finally {
+            setDeletingAll(false);
+          }
         }}
       />
     </div>
