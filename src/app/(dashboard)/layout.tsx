@@ -1,7 +1,7 @@
 import React from 'react';
 import Sidebar from '@/components/Sidebar';
 import CurrentDate from '@/components/CurrentDate';
-import { ModeHeaderControls, ModeProvider } from '@/components/ModeProvider';
+import { ModeHeaderControls, ModeProvider, ViewOnlyGuard } from '@/components/ModeProvider';
 import { Activity } from 'lucide-react';
 
 export default function DashboardLayout({
@@ -35,7 +35,7 @@ export default function DashboardLayout({
 
           {/* Dynamic Content Views */}
           <main className="flex-1 overflow-auto p-4 md:p-6 pb-20 md:pb-6 relative bg-slate-50/50 print:p-0 print:overflow-visible">
-            <div className="relative z-10 h-full">{children}</div>
+            <ViewOnlyGuard>{children}</ViewOnlyGuard>
           </main>
         </div>
       </div>

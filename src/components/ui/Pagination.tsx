@@ -25,7 +25,7 @@ export default function Pagination({
   const to = Math.min(page * pageSize, totalFiltered);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-slate-100 bg-slate-50/60 shrink-0">
+    <div data-pagination="true" className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-slate-100 bg-slate-50/60 shrink-0">
       <span className="text-xs font-semibold text-slate-500">
         Hiển thị <strong className="text-slate-700">{from}-{to}</strong> trên{' '}
         <strong className="text-slate-700">{totalFiltered}</strong> bản ghi

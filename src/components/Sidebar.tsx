@@ -11,6 +11,7 @@ import {
   DollarSign,
   FileBadge,
   FileText,
+  Lock,
   MessageSquare,
   Send,
   ShieldCheck,
@@ -90,7 +91,10 @@ export default function Sidebar() {
                     }`}
                   >
                     <item.icon className={`h-4 w-4 transition-colors ${isActive ? 'text-teal-400' : 'text-zinc-500 group-hover:text-teal-400'}`} />
-                    <span className="text-xs">{item.name}</span>
+                    <span className="text-xs flex-1">{item.name}</span>
+                    {!isAdmin && item.href !== '/lich-tiem' && (
+                      <Lock className="h-3 w-3 text-zinc-600 shrink-0" />
+                    )}
                   </Link>
                 );
               })}
@@ -114,7 +118,10 @@ export default function Sidebar() {
                     }`}
                   >
                     <item.icon className={`h-4 w-4 transition-colors ${isActive ? 'text-teal-400' : 'text-zinc-500 group-hover:text-teal-400'}`} />
-                    <span className="text-xs">{item.name}</span>
+                    <span className="text-xs flex-1">{item.name}</span>
+                    {!isAdmin && item.href !== '/lich-tiem' && (
+                      <Lock className="h-3 w-3 text-zinc-600 shrink-0" />
+                    )}
                   </Link>
                 );
               })}

@@ -23,7 +23,7 @@ export default function TableShell({ toolbar, children, footer, className }: {
 
 export function FilterBar({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cx('shrink-0 rounded-2xl border border-line bg-surface p-4 shadow-card', className)}>
+    <div data-filter-bar="true" className={cx('shrink-0 rounded-2xl border border-line bg-surface p-4 shadow-card', className)}>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
     </div>
   );
