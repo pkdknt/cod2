@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Download, Edit2, Search, Trash2, Upload } from 'lucide-react';
+import { Download, Edit2, Lock, Search, Trash2, Upload } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Badge, { type BadgeTone } from '@/components/ui/Badge';
 import Modal from '@/components/ui/Modal';
@@ -216,13 +216,12 @@ export default function CustomersTab({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-ink-muted hover:text-danger text-[11px]"
-                  icon={<Trash2 className="h-3.5 w-3.5" />}
+                  className="text-ink-muted hover:text-danger px-2"
+                  icon={<Lock className="h-3.5 w-3.5" />}
                   onClick={() => setShowDeleteAll(true)}
-                  title="Mở nút xóa toàn bộ dữ liệu"
-                >
-                  Xóa toàn bộ (Đang ẩn)
-                </Button>
+                  title="Mở khóa nút xóa toàn bộ dữ liệu"
+                  aria-label="Mở khóa nút xóa toàn bộ dữ liệu"
+                />
               ) : (
                 <div className="flex items-center gap-1 rounded-lg border border-red-200 bg-red-50/70 p-0.5">
                   <Button

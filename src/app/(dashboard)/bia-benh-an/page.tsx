@@ -17,6 +17,8 @@ import {
   COVER_FIELDS,
   COVER_PRESETS,
   defaultCoverHeader,
+  formatCoverAdmissionDateTime,
+  formatCoverBirthDate,
   type CoverHeader,
   type CoverRecord,
   type CoverType,
@@ -30,7 +32,7 @@ export default function BiaBenhAnPage() {
   const [header, setHeader] = useState<CoverHeader>(defaultCoverHeader('ngoaitru'));
   const [rows, setRows] = useState<CoverRecord[]>([]);
   const [current, setCurrent] = useState(0);
-  const [logoSrc, setLogoSrc] = useState<string>('');
+  const [logoSrc, setLogoSrc] = useState<string>('/logo-nhontam.png');
   const fileRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
 
@@ -69,7 +71,7 @@ export default function BiaBenhAnPage() {
         const matrix = await readSheetMatrix(file);
         const headerIndex = detectHeaderRow(
           matrix,
-          [(k) => k.includes('ten'), (k) => k.includes('luu tru') || k.includes('ho so') || k.includes('vao vien')],
+          [(k) => k.includes('ten'), (k) => k.includes('luu tru') || k.includes('ho so') || k.includes('vao vien') || k.includes('benh nhan') || k.includes('cccd') || k.includes('bhyt')],
           0
         );
         const headers = (matrix[headerIndex] || []).map((c) => String(c ?? ''));
@@ -78,6 +80,9 @@ export default function BiaBenhAnPage() {
         for (const r of raw) {
           const rec: CoverRecord = {};
           for (const [k, v] of Object.entries(r)) (rec as Record<string, unknown>)[k] = v == null ? '' : String(v).trim();
+          if (rec.hoTen) rec.hoTen = rec.hoTen.toUpperCase();
+          if (rec.namSinh) rec.namSinh = formatCoverBirthDate(rec.namSinh);
+          if (rec.ngayVaoVien) rec.ngayVaoVien = formatCoverAdmissionDateTime(rec.ngayVaoVien);
           if (rec.hoTen || rec.soLuuTru || rec.maBenhNhan) collected.push(rec);
         }
       }
