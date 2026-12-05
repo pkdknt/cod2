@@ -652,6 +652,49 @@ export const DATA = {
       route: "Tiêm bắp",
       sourceRow: 56,
     },
+    {
+      id: "P57_61",
+      vaccine: "1.Bexsero",
+      disease: "Não mô cầu nhóm B",
+      object: "Trẻ từ 2 tháng tuổi đến dưới 6 tháng tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 60 ngày sau mũi 1\nMũi 3: 180 ngày sau mũi 2 (Mũi nhắc được khuyến cáo tiêm cho trẻ từ 12 tháng tuổi trở lên và cách mũi 2 tối thiểu 6 tháng)",
+      route:
+        "Tiêm bắp sâu, nên ưu tiên tiêm ở mặt trước bên cơ đùi của nhũ nhi hoặc vùng cơ delta cánh tay trên ở những đối tượng lớn hơn.",
+      sourceRow: 57,
+    },
+    {
+      id: "P58_62",
+      vaccine: "2.Bexsero",
+      disease: "Não mô cầu nhóm B",
+      object: "Trẻ từ tròn 6 tháng đến dưới 12 tháng tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 60 ngày sau mũi 1\nMũi 3: 60 ngày sau mũi 2 (Mũi nhắc được khuyến cáo tiêm cho trẻ từ 12 tháng tuổi trở lên và cách mũi 2 tối thiểu 2 tháng)",
+      route:
+        "Tiêm bắp sâu, nên ưu tiên tiêm ở mặt trước bên cơ đùi của nhũ nhi hoặc vùng cơ delta cánh tay trên ở những đối tượng lớn hơn.",
+      sourceRow: 62,
+    },
+    {
+      id: "P59_63",
+      vaccine: "3.Bexsero",
+      disease: "Não mô cầu nhóm B",
+      object: "Trẻ từ tròn 1 tuổi đến dưới 2 tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 60 ngày sau mũi 1\nMũi 3: 360 ngày sau mũi 2 (Mũi nhắc được khuyến cáo cách mũi 2 tối thiểu 12 tháng)",
+      route:
+        "Tiêm bắp sâu, nên ưu tiên tiêm ở mặt trước bên cơ đùi của nhũ nhi hoặc vùng cơ delta cánh tay trên ở những đối tượng lớn hơn.",
+      sourceRow: 63,
+    },
+    {
+      id: "P60_64",
+      vaccine: "4.Bexsero",
+      disease: "Não mô cầu nhóm B",
+      object: "Trẻ từ tròn 2 tuổi đến 50 tuổi",
+      schedule: "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 30 ngày sau mũi 1",
+      route:
+        "Tiêm bắp sâu, nên ưu tiên tiêm ở mặt trước bên cơ đùi của nhũ nhi hoặc vùng cơ delta cánh tay trên ở những đối tượng lớn hơn.",
+      sourceRow: 64,
+    },
   ],
   vaccines: [
     "Bạch hầu, ho gà, uốn ván, bại liệt và Hib - Pemtaxim",
@@ -663,6 +706,7 @@ export const DATA = {
     "Dại - Abhayrab",
     "Dại - Indirab",
     "Huyết thanh kháng uốn ván - SAT",
+    "Não mô cầu nhóm B - Bexsero",
     "PHẾ CẦU 10 - Synfloric",
     "PHẾ CẦU 13 - Prevenar 13",
     "Phế cầu 20 - Prevenar 20",
@@ -822,14 +866,14 @@ export function parseAgeRange(text: string): { min: number | null; max: number |
     if (max === null || m > max) max = m;
   }
   
-  const mRange = t.match(/(?:tu|tren|duoc)\s*(\d+(?:[.,]\d+)?)\s*(?:den|toi|-)\s*(?:duoi\s*)?(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/);
+  const mRange = t.match(/(?:tu(?:\s+tron)?|tren|duoc)\s*(\d+(?:[.,]\d+)?)\s*(?:den|toi|-)\s*(?:duoi\s*)?(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/);
   if (mRange) {
     setMin(parseFloat(mRange[1].replace(",", ".")), mRange[3]);
     setMax(parseFloat(mRange[2].replace(",", ".")), mRange[3]);
   }
   
   for (const m of t.matchAll(
-    /(?:tu|tren|duoc|sau|>=)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
+    /(?:tu(?:\s+tron)?|tren|duoc|sau|>=)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
   )) {
     setMin(parseFloat(m[1].replace(",", ".")), m[2]);
   }
