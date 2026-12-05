@@ -22,6 +22,7 @@ export default function Sidebar() {
   const { isAdmin } = useAppMode();
 
   const navItems = [
+    { name: 'Tính lịch tiêm', href: '/lich-tiem', icon: Syringe },
     { name: 'CSKH Tiêm Chủng', href: '/cskh-tiem-chung', icon: ClipboardList },
     { name: 'Chuyển viện', href: '/chuyen-vien', icon: Send },
     { name: 'BHYT', href: '/bhyt', icon: ShieldCheck },
@@ -29,7 +30,6 @@ export default function Sidebar() {
   ];
 
   const otherItems = [
-    { name: 'Tính lịch tiêm', href: '/lich-tiem', icon: Syringe },
     { name: 'Số ca BHYT', href: '/so-ca-bhyt', icon: BarChart3 },
     { name: 'SMS nhắc tiêm', href: '/sms-tiem', icon: MessageSquare },
     { name: 'Thẻ Sức Khỏe', href: '/the-xanh', icon: FileBadge },
@@ -141,6 +141,7 @@ export default function Sidebar() {
         {[...navItems, ...otherItems].map((item) => {
           const isActive = pathname === item.href;
           let mobileName = item.name;
+          if (mobileName === 'Tính lịch tiêm') mobileName = 'Lịch tiêm';
           if (mobileName === 'CSKH Tiêm Chủng') mobileName = 'CSKH';
           if (mobileName === 'Bảng giá Vắc xin') mobileName = 'Giá';
           

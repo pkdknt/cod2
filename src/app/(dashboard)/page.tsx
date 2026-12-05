@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function DashboardPage() {
-  redirect('/cskh-tiem-chung');
+  redirect('/lich-tiem');
 }

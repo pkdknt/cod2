@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Edit2, Plus, Printer, Settings2, Trash2, Syringe } from 'lucide-react';
+import { Calendar, ChevronDown, Edit2, Plus, Printer, RotateCcw, Settings2, Syringe, Trash2, X } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card, { CardHeader } from '@/components/ui/Card';
 import Modal, { ConfirmDialog } from '@/components/ui/Modal';
 import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { EmptyState } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
+import { useAppMode } from '@/components/ModeProvider';
 import { printNow } from '@/lib/pdf';
 import {
   DATA,
@@ -45,14 +46,24 @@ const matchesVaccine = (protocolVaccine: string, query: string) => {
   return pv === q || pv.includes(q) || q.includes(pv);
 };
 
+function formatAgeLabel(months: number): string {
+  if (months < 0) return 'Chưa sinh';
+  if (months < 24) return `${months} tháng tuổi`;
+  const years = Math.floor(months / 12);
+  const rem = months % 12;
+  return rem > 0 ? `${years} tuổi ${rem} tháng` : `${years} tuổi`;
+}
+
 export default function LichTiemPage() {
   const { toast } = useToast();
+  const { isAdmin } = useAppMode();
   const [dob, setDob] = useState('');
   const [gender, setGender] = useState('');
   const [vaccineInput, setVaccineInput] = useState('');
   const [selectedVaccine, setSelectedVaccine] = useState('');
   const [selectedProtocolId, setSelectedProtocolId] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isTypingVaccine, setIsTypingVaccine] = useState(false);
   const [dates, setDates] = useState<string[]>(emptySix());
   const [notes, setNotes] = useState<string[]>(emptySix());
 
@@ -79,10 +90,13 @@ export default function LichTiemPage() {
   }, [fetchProtocols]);
 
   // Vaccine list = built-ins + any vaccine that only exists in a custom protocol.
+  // When user focuses the box with an already-selected vaccine, show all options so switching is 1 tap.
   const vaccineList = useMemo(() => {
     const custom = [...new Set(customProtocols.map((p) => p.vaccine))].filter((v) => !DATA.vaccines.includes(v));
-    return [...DATA.vaccines, ...custom].filter((v) => matchSearch(v, vaccineInput));
-  }, [customProtocols, vaccineInput]);
+    const full = [...DATA.vaccines, ...custom];
+    if (!isTypingVaccine && vaccineInput === selectedVaccine) return full;
+    return full.filter((v) => matchSearch(v, vaccineInput));
+  }, [customProtocols, vaccineInput, selectedVaccine, isTypingVaccine]);
 
   const protocolsForVaccine = useCallback(
     (vaccine: string): VaccineProtocol[] => {
@@ -95,27 +109,67 @@ export default function LichTiemPage() {
 
   const availableProtocols = useMemo(() => protocolsForVaccine(selectedVaccine), [protocolsForVaccine, selectedVaccine]);
 
+  const parsedDob = useMemo(() => parseDate(dob), [dob]);
+  const ageMonths = useMemo(() => (parsedDob ? monthsAge(parsedDob, new Date()) : null), [parsedDob]);
+
+  // Re-evaluate recommended protocol when DOB changes for the currently selected vaccine
+  useEffect(() => {
+    if (!selectedVaccine || availableProtocols.length === 0 || ageMonths === null) return;
+    const fit = availableProtocols.find((p) => {
+      const { min, max } = parseAgeRange(p.object);
+      if (min !== null && ageMonths < min) return false;
+      if (max !== null && ageMonths > max) return false;
+      return true;
+    });
+    if (fit && fit.id !== selectedProtocolId) {
+      setSelectedProtocolId(fit.id);
+    }
+  }, [ageMonths, availableProtocols, selectedVaccine, selectedProtocolId]);
+
   const activeProtocol = allProtocols.find((p) => p.id === selectedProtocolId);
   const computedDates = computeDoseDates(selectedProtocolId, dates, EMPTY_OVERRIDES, allProtocols);
 
   const selectVaccine = (v: string) => {
     setSelectedVaccine(v);
     setVaccineInput(v);
+    setIsTypingVaccine(false);
     setShowDropdown(false);
     const protos = protocolsForVaccine(v);
     let best = protos[0]?.id ?? '';
-    const parsedDob = parseDate(dob);
-    if (parsedDob && protos.length > 0) {
-      const months = monthsAge(parsedDob, new Date());
+    if (ageMonths !== null && protos.length > 0) {
       const fit = protos.find((p) => {
         const { min, max } = parseAgeRange(p.object);
-        if (min !== null && months < min) return false;
-        if (max !== null && months > max) return false;
+        if (min !== null && ageMonths < min) return false;
+        if (max !== null && ageMonths > max) return false;
         return true;
       });
       best = fit?.id ?? best;
     }
     setSelectedProtocolId(best);
+  };
+
+  const clearVaccine = () => {
+    setSelectedVaccine('');
+    setVaccineInput('');
+    setSelectedProtocolId('');
+    setIsTypingVaccine(true);
+    setShowDropdown(true);
+  };
+
+  const resetAll = () => {
+    setDob('');
+    setGender('');
+    setSelectedVaccine('');
+    setVaccineInput('');
+    setSelectedProtocolId('');
+    setIsTypingVaccine(false);
+    setDates(emptySix());
+    setNotes(emptySix());
+  };
+
+  const fillTodayDose1 = () => {
+    const todayStr = fmtDate(new Date());
+    setDates((prev) => prev.map((v, idx) => (idx === 0 ? todayStr : v)));
   };
 
   const setAt = (setter: React.Dispatch<React.SetStateAction<string[]>>, i: number, val: string) =>
@@ -154,165 +208,340 @@ export default function LichTiemPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="flex flex-col gap-3 md:gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 print:hidden">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-ink md:text-2xl">
-            <Syringe className="h-5 w-5 text-primary md:h-6 md:w-6" /> TÍNH LỊCH TIÊM VẮC XIN
+          <h1 className="flex items-center gap-2 text-lg font-black tracking-tight text-ink sm:text-xl md:text-2xl">
+            <Syringe className="h-5 w-5 text-primary md:h-6 md:w-6 shrink-0" /> TÍNH LỊCH TIÊM VẮC XIN
           </h1>
           <p className="mt-0.5 text-[11px] font-semibold text-ink-muted md:text-xs">
-            Chọn vắc xin và phác đồ theo tuổi, hệ thống tự tính ngày hẹn cho 6 mũi.
+            Tra cứu phác đồ tiêm chủng & tự động tính ngày hẹn 6 mũi.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" icon={<Settings2 className="h-4 w-4" />} onClick={() => setShowProtocols(true)}>
-            Phác đồ tùy chỉnh ({customProtocols.length})
+          <Button variant="secondary" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={resetAll}>
+            Làm mới
           </Button>
-          <Button variant="primary" icon={<Printer className="h-4 w-4" />} onClick={printNow}>In phiếu</Button>
+          {isAdmin && (
+            <Button variant="secondary" size="sm" icon={<Settings2 className="h-3.5 w-3.5" />} onClick={() => setShowProtocols(true)}>
+              <span className="hidden sm:inline">Phác đồ tùy chỉnh</span>
+              <span className="sm:hidden">Tùy chỉnh</span> ({customProtocols.length})
+            </Button>
+          )}
+          <Button variant="primary" size="sm" icon={<Printer className="h-3.5 w-3.5" />} onClick={printNow}>
+            In phiếu
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="print:hidden lg:col-span-1">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* Left Lookup & Input Panel */}
+        <div className="print:hidden lg:col-span-5 xl:col-span-4 space-y-4">
           <Card>
-            <CardHeader title="Thông tin người tiêm" />
+            <CardHeader title="Tra cứu & Nhập thông tin" />
             <div className="space-y-3">
-              <Field label="Ngày sinh">
-                <Input
-                  placeholder="dd/mm/yyyy"
-                  value={dob}
-                  onChange={(e) => setDob(maskDateText(e.target.value, e.target.value.length < (dob || '').length))}
-                />
-              </Field>
-              <Field label="Giới tính">
-                <Select value={gender} onChange={(e) => setGender(e.target.value)}>
-                  <option value="">—</option>
-                  <option value="Nam">Nam</option>
-                  <option value="Nữ">Nữ</option>
-                </Select>
-              </Field>
-
+              {/* Vaccine Search Dropdown */}
               <div className="relative">
-                <label className="block text-xs font-bold text-ink-soft mb-1">Chọn vắc xin</label>
+                <label className="block text-xs font-bold text-ink-soft mb-1">Chọn / Tìm vắc xin</label>
                 <div className="relative">
                   <Input
-                    placeholder="Gõ tên vắc xin..."
+                    placeholder="Gõ tên vắc xin hoặc bệnh (vd: Bexsero, Phế cầu...)"
                     value={vaccineInput}
-                    onFocus={() => setShowDropdown(true)}
+                    onFocus={() => {
+                      setIsTypingVaccine(false);
+                      setShowDropdown(true);
+                    }}
                     onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
-                    onChange={(e) => setVaccineInput(e.target.value)}
+                    onChange={(e) => {
+                      setVaccineInput(e.target.value);
+                      setIsTypingVaccine(true);
+                      setShowDropdown(true);
+                    }}
+                    className="pr-14"
                   />
-                  <ChevronDown
-                    className="absolute right-3 top-3 h-4 w-4 cursor-pointer text-ink-muted"
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => setShowDropdown((s) => !s)}
-                  />
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    {vaccineInput && (
+                      <button
+                        type="button"
+                        aria-label="Xóa vắc xin đã chọn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={clearVaccine}
+                        className="rounded-md p-1 text-ink-muted hover:bg-slate-100 hover:text-ink"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      aria-label="Mở danh sách vắc xin"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => {
+                        setIsTypingVaccine(false);
+                        setShowDropdown((s) => !s);
+                      }}
+                      className="rounded-md p-1 text-ink-muted hover:bg-slate-100 hover:text-ink"
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
+
                 {showDropdown && (
                   <div
-                    className="absolute left-0 right-0 z-40 mt-1 max-h-[220px] overflow-y-auto rounded-2xl border border-line bg-surface shadow-pop"
+                    className="absolute left-0 right-0 z-40 mt-1 max-h-[260px] overflow-y-auto rounded-2xl border border-line bg-surface shadow-pop"
                     onMouseDown={(e) => e.preventDefault()}
                   >
                     {vaccineList.length === 0 ? (
-                      <div className="p-3 text-xs font-bold text-ink-muted">Không tìm thấy vắc xin</div>
+                      <div className="p-3 text-xs font-bold text-ink-muted">Không tìm thấy vắc xin phù hợp</div>
                     ) : (
-                      vaccineList.map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onMouseDown={(e) => { e.preventDefault(); selectVaccine(v); }}
-                          className="w-full border-b border-line px-4 py-2.5 text-left text-xs font-bold text-ink-soft last:border-0 hover:bg-canvas"
-                        >
-                          {v}
-                        </button>
-                      ))
+                      vaccineList.map((v) => {
+                        const isSelected = v === selectedVaccine;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              selectVaccine(v);
+                            }}
+                            className={`w-full border-b border-line px-4 py-2.5 text-left text-xs font-bold last:border-0 hover:bg-primary-soft/60 ${
+                              isSelected ? 'bg-primary-soft text-primary-strong' : 'text-ink-soft'
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        );
+                      })
                     )}
                   </div>
                 )}
               </div>
 
-              {selectedVaccine && (
-                <Field label="Phác đồ">
-                  <Select value={selectedProtocolId} onChange={(e) => setSelectedProtocolId(e.target.value)}>
-                    {availableProtocols.length === 0 ? (
-                      <option value="">Không tìm thấy phác đồ khớp</option>
-                    ) : (
-                      availableProtocols.map((p) => (
-                        <option key={p.id} value={p.id}>{p.object} ({p.sourceRow})</option>
-                      ))
-                    )}
+              {/* DOB + Gender in 2 compact columns */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <Field
+                  label="Ngày sinh"
+                  hint={ageMonths !== null ? formatAgeLabel(ageMonths) : undefined}
+                >
+                  <Input
+                    inputMode="numeric"
+                    placeholder="dd/mm/yyyy"
+                    value={dob}
+                    onChange={(e) => setDob(maskDateText(e.target.value, e.target.value.length < (dob || '').length))}
+                  />
+                </Field>
+                <Field label="Giới tính">
+                  <Select value={gender} onChange={(e) => setGender(e.target.value)}>
+                    <option value="">—</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
                   </Select>
                 </Field>
+              </div>
+
+              {/* Age-group Protocol Selector Cards (touch friendly) */}
+              {selectedVaccine && (
+                <div>
+                  <label className="block text-xs font-bold text-ink-soft mb-1.5">
+                    Chọn phác đồ theo đối tượng ({availableProtocols.length})
+                  </label>
+                  {availableProtocols.length === 0 ? (
+                    <p className="rounded-xl border border-line bg-canvas p-3 text-xs font-semibold text-ink-muted">
+                      Không tìm thấy phác đồ khớp.
+                    </p>
+                  ) : (
+                    <div className="space-y-1.5 max-h-[240px] overflow-y-auto pr-0.5">
+                      {availableProtocols.map((p) => {
+                        const isActive = p.id === selectedProtocolId;
+                        const { min, max } = parseAgeRange(p.object);
+                        const ageFits =
+                          ageMonths !== null &&
+                          (min === null || ageMonths >= min) &&
+                          (max === null || ageMonths <= max);
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => setSelectedProtocolId(p.id)}
+                            className={`w-full rounded-xl border p-2.5 text-left transition-all ${
+                              isActive
+                                ? 'border-primary bg-primary-soft/80 ring-1 ring-primary/30'
+                                : 'border-line bg-surface hover:border-slate-300 hover:bg-canvas'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <span className={`text-xs font-bold leading-snug ${isActive ? 'text-primary-strong' : 'text-ink'}`}>
+                                {p.object}
+                              </span>
+                              {ageFits && (
+                                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                  Khớp tuổi
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               )}
 
+              {/* Active Protocol Summary Box */}
               {activeProtocol && (
-                <div className="rounded-2xl border border-teal-100 bg-primary-soft p-4 text-[11px] font-semibold leading-relaxed text-primary-strong">
-                  <p><b>Bệnh:</b> {activeProtocol.disease}</p>
-                  <p><b>Đường dùng:</b> {activeProtocol.route}</p>
-                  <p className="mt-1 whitespace-pre-line border-t border-teal-200/50 pt-1.5 font-bold">{activeProtocol.schedule}</p>
+                <div className="rounded-2xl border border-teal-100 bg-primary-soft p-3.5 text-xs font-semibold leading-relaxed text-primary-strong">
+                  <p><b>Phòng bệnh:</b> {activeProtocol.disease}</p>
+                  <p className="mt-0.5"><b>Đường dùng:</b> {activeProtocol.route}</p>
+                  <div className="mt-2 border-t border-teal-200/60 pt-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-teal-800 mb-1">Chi tiết phác đồ:</p>
+                    <p className="whitespace-pre-line font-bold text-ink">{activeProtocol.schedule}</p>
+                  </div>
                 </div>
               )}
             </div>
           </Card>
         </div>
 
-        <div className="print-area lg:col-span-2">
-          <div className="print-sheet rounded-3xl border border-line bg-surface p-6 shadow-card">
-            <div className="mb-4 text-center">
-              <h2 className="text-base font-black uppercase tracking-wide text-ink">PHIẾU LỊCH TIÊM VẮC XIN</h2>
-              <p className="mt-1 text-xs font-semibold text-ink-muted">
-                {selectedVaccine || '—'} · Ngày sinh: {dob || '—'} {gender ? `· ${gender}` : ''}
-              </p>
+        {/* Right Schedule Table (Desktop & Print) + Mobile Cards */}
+        <div className="print-area lg:col-span-7 xl:col-span-8">
+          <div className="print-sheet rounded-3xl border border-line bg-surface p-4 sm:p-6 shadow-card">
+            <div className="mb-4 flex flex-col items-center text-center sm:flex-row sm:justify-between sm:text-left gap-2">
+              <div>
+                <h2 className="text-base font-black uppercase tracking-wide text-ink">PHIẾU LỊCH TIÊM VẮC XIN</h2>
+                <p className="mt-0.5 text-xs font-semibold text-ink-muted">
+                  {selectedVaccine || 'Chưa chọn vắc xin'} · Ngày sinh: {dob || '—'} {gender ? `· ${gender}` : ''}
+                </p>
+              </div>
+              {activeProtocol && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Calendar className="h-3.5 w-3.5" />}
+                  onClick={fillTodayDose1}
+                  className="print:hidden shrink-0"
+                >
+                  Điền Mũi 1 hôm nay
+                </Button>
+              )}
             </div>
 
             {!activeProtocol ? (
-              <p className="py-16 text-center text-sm font-bold text-ink-muted">
-                Vui lòng chọn vắc xin và phác đồ để tính lịch tiêm.
+              <p className="py-14 text-center text-sm font-bold text-ink-muted">
+                Chọn vắc xin bên {typeof window !== 'undefined' ? 'trên / trái' : ''} để xem phác đồ và tính ngày hẹn tiêm.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-primary-soft text-[11px] font-bold text-primary-strong">
-                      <th className="border border-line px-3 py-2 text-left">Mũi tiêm</th>
-                      <th className="border border-line px-3 py-2">Ngày tiêm thực tế</th>
-                      <th className="border border-line px-3 py-2">Ngày hẹn</th>
-                      <th className="border border-line px-3 py-2">Đường tiêm</th>
-                      <th className="border border-line px-3 py-2 text-left">Ghi chú</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {DOSE_LABELS.map((label, idx) => (
-                      <tr key={label} className="border-b border-line">
-                        <td className="border border-line px-3 py-2 font-bold text-ink">{label}</td>
-                        <td className="border border-line px-2 py-1">
-                          <input
-                            placeholder="dd/mm/yyyy"
-                            value={dates[idx]}
-                            onChange={(e) => {
-                              const isDel = e.target.value.length < (dates[idx] || '').length;
-                              setAt(setDates, idx, maskDateText(e.target.value, isDel));
-                            }}
-                            className="w-full rounded-lg border border-line px-2 py-1 text-center text-xs outline-none focus:border-primary print:border-0"
-                          />
-                        </td>
-                        <td className="border border-line px-3 py-2 text-center font-bold text-ink">
-                          {idx === 0 ? (dates[0] ? dates[0] : '—') : computedDates[idx] ? fmtDate(computedDates[idx]) : '—'}
-                        </td>
-                        <td className="border border-line px-3 py-2 text-center text-[10px] italic text-ink-muted">{activeProtocol.route}</td>
-                        <td className="border border-line px-2 py-1">
-                          <input
-                            placeholder="Ghi chú..."
-                            value={notes[idx]}
-                            onChange={(e) => setAt(setNotes, idx, e.target.value)}
-                            className="w-full rounded-lg border border-line px-2 py-1 text-xs outline-none focus:border-primary print:border-0"
-                          />
-                        </td>
+              <>
+                {/* Desktop & Print Table */}
+                <div className="hidden md:block print:block overflow-x-auto">
+                  <table className="w-full border-collapse text-xs">
+                    <thead>
+                      <tr className="bg-primary-soft text-[11px] font-bold text-primary-strong">
+                        <th className="border border-line px-3 py-2 text-left">Mũi tiêm</th>
+                        <th className="border border-line px-3 py-2">Ngày tiêm thực tế</th>
+                        <th className="border border-line px-3 py-2">Ngày hẹn</th>
+                        <th className="border border-line px-3 py-2">Đường tiêm</th>
+                        <th className="border border-line px-3 py-2 text-left">Ghi chú</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {DOSE_LABELS.map((label, idx) => {
+                        const dueText = idx === 0
+                          ? (dates[0] ? dates[0] : '—')
+                          : computedDates[idx]
+                            ? fmtDate(computedDates[idx])
+                            : '—';
+                        return (
+                          <tr key={label} className="border-b border-line">
+                            <td className="border border-line px-3 py-2 font-bold text-ink whitespace-nowrap">{label}</td>
+                            <td className="border border-line px-2 py-1.5">
+                              <input
+                                inputMode="numeric"
+                                placeholder="dd/mm/yyyy"
+                                value={dates[idx]}
+                                onChange={(e) => {
+                                  const isDel = e.target.value.length < (dates[idx] || '').length;
+                                  setAt(setDates, idx, maskDateText(e.target.value, isDel));
+                                }}
+                                className="w-full rounded-lg border border-line px-2 py-1.5 text-center text-xs outline-none focus:border-primary print:border-0"
+                              />
+                            </td>
+                            <td className={`border border-line px-3 py-2 text-center font-bold whitespace-nowrap ${dueText !== '—' ? 'text-primary-strong' : 'text-ink-muted'}`}>
+                              {dueText}
+                            </td>
+                            <td className="border border-line px-3 py-2 text-center text-[10px] italic text-ink-muted">{activeProtocol.route}</td>
+                            <td className="border border-line px-2 py-1.5">
+                              <input
+                                placeholder="Ghi chú..."
+                                value={notes[idx]}
+                                onChange={(e) => setAt(setNotes, idx, e.target.value)}
+                                className="w-full rounded-lg border border-line px-2 py-1.5 text-xs outline-none focus:border-primary print:border-0"
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Touch-Friendly Dose Cards */}
+                <div className="md:hidden print:hidden space-y-2.5">
+                  {DOSE_LABELS.map((label, idx) => {
+                    const dueText = idx === 0
+                      ? (dates[0] ? dates[0] : '—')
+                      : computedDates[idx]
+                        ? fmtDate(computedDates[idx])
+                        : '—';
+                    return (
+                      <div
+                        key={label}
+                        className="rounded-2xl border border-line bg-canvas/70 p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-black text-ink">{label}</span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                              dueText !== '—'
+                                ? 'bg-primary-soft text-primary-strong border border-teal-200'
+                                : 'bg-slate-100 text-ink-muted'
+                            }`}
+                          >
+                            Hẹn: {dueText}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-ink-muted mb-1">
+                              Ngày tiêm thực tế
+                            </label>
+                            <input
+                              inputMode="numeric"
+                              placeholder="dd/mm/yyyy"
+                              value={dates[idx]}
+                              onChange={(e) => {
+                                const isDel = e.target.value.length < (dates[idx] || '').length;
+                                setAt(setDates, idx, maskDateText(e.target.value, isDel));
+                              }}
+                              className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-center text-xs font-semibold outline-none focus:border-primary"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[10px] font-bold uppercase text-ink-muted mb-1">
+                              Ghi chú
+                            </label>
+                            <input
+                              placeholder="Ghi chú..."
+                              value={notes[idx]}
+                              onChange={(e) => setAt(setNotes, idx, e.target.value)}
+                              className="w-full rounded-xl border border-line bg-surface px-2.5 py-2 text-xs outline-none focus:border-primary"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
             )}
           </div>
         </div>
