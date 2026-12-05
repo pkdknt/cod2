@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useAppMode } from '@/components/ModeProvider';
 import {
   Activity,
   BarChart3,
@@ -16,19 +17,9 @@ import {
   Syringe
 } from 'lucide-react';
 
-interface UserSession {
-  username: string;
-  fullName: string;
-  role: string;
-}
-
 export default function Sidebar() {
   const pathname = usePathname();
-  const [user] = useState<UserSession>({
-    username: 'admin',
-    fullName: 'Quản trị viên Nhơn Tâm',
-    role: 'admin',
-  });
+  const { isAdmin } = useAppMode();
 
   const navItems = [
     { name: 'CSKH Tiêm Chủng', href: '/cskh-tiem-chung', icon: ClipboardList },
@@ -65,13 +56,15 @@ export default function Sidebar() {
         <div className="px-6 py-4 border-b border-zinc-900/60 bg-transparent">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 rounded-full border border-zinc-800 bg-zinc-900/50 flex items-center justify-center text-zinc-200 text-xs font-semibold">
-              {user.fullName.charAt(0)}
+              {isAdmin ? 'Q' : 'X'}
             </div>
             <div>
-              <p className="font-medium text-xs text-zinc-200 truncate max-w-[140px]">{user.fullName}</p>
-              <p className="text-[10px] text-teal-500 font-semibold flex items-center gap-1 mt-0.5">
-                <span className="h-1 w-1 rounded-full bg-teal-500 inline-block"></span>
-                Trực tuyến
+              <p className="font-medium text-xs text-zinc-200 truncate max-w-[140px]">
+                {isAdmin ? 'Quản trị viên Nhơn Tâm' : 'Khách / Người xem'}
+              </p>
+              <p className={`text-[10px] font-semibold flex items-center gap-1 mt-0.5 ${isAdmin ? 'text-teal-500' : 'text-amber-400'}`}>
+                <span className={`h-1 w-1 rounded-full inline-block ${isAdmin ? 'bg-teal-500' : 'bg-amber-400'}`}></span>
+                {isAdmin ? 'Chế độ Quản lý' : 'Chế độ Xem (Chỉ đọc)'}
               </p>
             </div>
           </div>

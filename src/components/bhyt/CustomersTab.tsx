@@ -12,6 +12,7 @@ import TableShell, { BatchActionBar, FilterBar } from '@/components/ui/TableShel
 import Pagination from '@/components/ui/Pagination';
 import { EmptyState, LoadingRows } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
+import { useAppMode } from '@/components/ModeProvider';
 import {
   EXPIRY_STATUS_META,
   dayText,
@@ -90,6 +91,7 @@ export default function CustomersTab({
   onImport,
 }: CustomersTabProps) {
   const { toast } = useToast();
+  const { isAdmin } = useAppMode();
   const [confirmIds, setConfirmIds] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [showDeleteAll, setShowDeleteAll] = useState(false);
@@ -212,7 +214,7 @@ export default function CustomersTab({
                 Xuất CSV
               </Button>
 
-              {!showDeleteAll ? (
+              {isAdmin && (!showDeleteAll ? (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -242,7 +244,7 @@ export default function CustomersTab({
                     Ẩn lại
                   </Button>
                 </div>
-              )}
+              ))}
             </div>
           </>
         }
