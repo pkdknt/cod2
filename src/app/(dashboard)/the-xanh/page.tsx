@@ -27,7 +27,7 @@ const DEFAULT_TEMPLATE: HealthCardTemplate = {
   labelName: 'Họ tên:',
   labelBirth: 'Sinh năm:',
   labelGender: 'Giới tính:',
-  labelAddress: 'Hiện cư ngụ tại:',
+  labelAddress: 'Địa chỉ hiện tại:',
   labelUnit: 'Đơn vị:',
   labelExamDate: 'Kiểm tra sức khỏe ngày:',
   labelConclusion: 'Kết luận:',
@@ -47,11 +47,11 @@ const TEMPLATE_FIELDS: { key: keyof HealthCardTemplate; label: string }[] = [
 const COLUMN_RULES: [RegExp, string][] = [
   [/^code$|^ma$|^ma so$|^so$|^stt$|^so tt$|^so the$|^so phieu$|^so chung nhan$/, 'code'],
   [/^ten$|ho ten|ho va ten|ten khach|ten nguoi/, 'name'],
-  [/nam sinh|ngay sinh/, 'birth'],
-  [/gioi tinh/, 'gender'],
-  [/dia chi|cu ngu|cu tru/, 'address'],
-  [/don vi|cong ty|to chuc/, 'unit'],
-  [/ngay kham|ngay kiem tra/, 'examDate'],
+  [/^ns$|nam sinh|ngay sinh|ngay thang nam sinh/, 'birth'],
+  [/^gt$|gioi tinh|^phai$/, 'gender'],
+  [/dia chi hien tai|dia chi|cu ngu|cu tru|cho o/, 'address'],
+  [/^cty$|don vi|cong ty|to chuc|noi lam viec/, 'unit'],
+  [/ngay ket luan|ngay kham|ngay kiem tra|^ngay$/, 'examDate'],
 ];
 
 const DIRECTOR: Signer = { role: 'GIÁM ĐỐC', name: 'BS. CKI. NGUYỄN THỊ HIỀN' };
@@ -74,6 +74,7 @@ export default function TheXanhPage() {
   const [template, setTemplate] = useState<HealthCardTemplate>(DEFAULT_TEMPLATE);
   const [signMode, setSignMode] = useState('alternate');
   const [defaultCode, setDefaultCode] = useState('07072602');
+  const [defaultExamDate, setDefaultExamDate] = useState('');
   const [showSettings, setShowSettings] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -90,7 +91,7 @@ export default function TheXanhPage() {
       const matrix = await readSheetMatrix(file);
       const headerIndex = detectHeaderRow(
         matrix,
-        [(k) => k.includes('ten'), (k) => k.includes('sinh') || k.includes('code') || k.includes('ma')],
+        [(k) => k.includes('ten'), (k) => k.includes('sinh') || k.includes('code') || k.includes('ma') || k === 'ns' || k === 'gt' || k.includes('cty') || k.includes('diachi')],
         0
       );
       const headers = (matrix[headerIndex] || []).map((c) => String(c ?? ''));
@@ -185,6 +186,9 @@ export default function TheXanhPage() {
                   <Field label="Mã số mặc định (khi thiếu trong Excel)">
                     <Input value={defaultCode} onChange={(e) => setDefaultCode(e.target.value)} />
                   </Field>
+                  <Field label="Ngày kết luận sức khỏe" hint="Áp dụng cho thẻ khi file Excel không có cột ngày khám.">
+                    <Input type="date" value={defaultExamDate} onChange={(e) => setDefaultExamDate(e.target.value)} />
+                  </Field>
                   <Field label="Người ký">
                     <Select value={signMode} onChange={(e) => setSignMode(e.target.value)}>
                       <option value="alternate">Luân phiên 2 người</option>
@@ -215,7 +219,11 @@ export default function TheXanhPage() {
                 {pageRows.map((row, i) => (
                   <HealthCard
                     key={`${pageIndex}-${i}`}
-                    data={{ ...row, code: row.code || defaultCode }}
+                    data={{
+                      ...row,
+                      code: row.code || defaultCode,
+                      examDate: row.examDate || (defaultExamDate ? displayDate(defaultExamDate) : ''),
+                    }}
                     template={template}
                     signer={signerFor(pageIndex * 4 + i, signMode)}
                     logoSrc="/logo-nhontam.png"
