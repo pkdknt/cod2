@@ -17,6 +17,26 @@
   box-sizing: border-box;
 }
 
+.hc-page--a5 {
+  width: 21cm;
+  height: 14.8cm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6cm;
+}
+
+.hc-page--1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hc-page--2 {
+  grid-template-rows: 9.8cm;
+  align-content: center;
+}
+
 .hc-card {
   width: 14.1cm;
   height: 9.8cm;
@@ -218,6 +238,26 @@
     page-break-after: always;
   }
 
+  .hc-page.hc-page--a5 {
+    width: 196mm !important;
+    height: 134mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .hc-page.hc-page--1 {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .hc-page.hc-page--2 {
+    grid-template-rows: 96mm !important;
+    align-content: center !important;
+  }
+
   .hc-page,
   .hc-page * {
     -webkit-print-color-adjust: exact;
@@ -229,7 +269,27 @@
     break-after: auto;
   }
 
-  .hc-card {
+  .hc-page--a5 {
+  width: 21cm;
+  height: 14.8cm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6cm;
+}
+
+.hc-page--1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hc-page--2 {
+  grid-template-rows: 9.8cm;
+  align-content: center;
+}
+
+.hc-card {
     width: 140mm !important;
     height: 96mm !important;
     border: 1px solid #1f2937 !important;
