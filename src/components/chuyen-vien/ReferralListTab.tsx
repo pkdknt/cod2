@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Download, Edit2, Plus, Search, Trash2, Upload } from 'lucide-react';
+import { Download, Edit2, Lock, Plus, Search, Trash2 } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import Modal, { ConfirmDialog } from '@/components/ui/Modal';
@@ -11,6 +11,7 @@ import TableShell, { BatchActionBar, FilterBar } from '@/components/ui/TableShel
 import Pagination from '@/components/ui/Pagination';
 import { EmptyState, LoadingRows } from '@/components/ui/States';
 import { useToast } from '@/components/ui/Toast';
+import { useAppMode } from '@/components/ModeProvider';
 import { CALL_RESULTS, REFERRAL_STATUSES, fmtReferralDate, todayReferralISO, type ReferralInput, type ReferralRecord } from '@/lib/referral';
 import { loadXLSX, writeSheet, type Worksheet } from '@/lib/excel';
 import type { ReferralList } from '@/hooks/useReferralList';
@@ -56,7 +57,7 @@ interface ReferralListTabProps {
   onSave: (data: ReferralInput) => Promise<void>;
   onDelete: (id: string) => void;
   onDeleteSelected: (ids: string[]) => void;
-  onImport: () => void;
+  onDeleteAll: () => Promise<void>;
 }
 
 export default function ReferralListTab({
@@ -66,11 +67,15 @@ export default function ReferralListTab({
   onSave,
   onDelete,
   onDeleteSelected,
-  onImport,
+  onDeleteAll,
 }: ReferralListTabProps) {
   const { toast } = useToast();
+  const { isAdmin } = useAppMode();
   const [confirmIds, setConfirmIds] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteAll, setShowDeleteAll] = useState(false);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
 
   const { items, pagination } = list;
 
@@ -151,12 +156,42 @@ export default function ReferralListTab({
             <span className="text-xs font-semibold text-ink-muted">
               Tổng <strong className="text-primary-strong">{pagination.totalFiltered}</strong> hồ sơ
             </span>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" icon={<Upload className="h-3.5 w-3.5" />} onClick={onImport}>Nhập Excel</Button>
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="secondary" size="sm" icon={<Download className="h-3.5 w-3.5" />} onClick={handleExport} disabled={!items.length}>Xuất Excel</Button>
               <Button variant="primary" size="sm" icon={<Plus className="h-4 w-4" />} onClick={() => onEditingChange({ date: todayReferralISO(), callResult: 'Chưa gọi', status: 'Mới', vip: 'Không', bhyt: 'Không' })}>
                 Thêm hồ sơ
               </Button>
+              {isAdmin && (!showDeleteAll ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-ink-muted hover:text-danger px-2"
+                  icon={<Lock className="h-3.5 w-3.5" />}
+                  onClick={() => setShowDeleteAll(true)}
+                  title="Mở khóa nút xóa toàn bộ danh sách"
+                  aria-label="Mở khóa nút xóa toàn bộ danh sách"
+                />
+              ) : (
+                <div className="flex items-center gap-1 rounded-lg border border-red-200 bg-red-50/70 p-0.5">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    icon={<Trash2 className="h-3.5 w-3.5" />}
+                    onClick={() => setConfirmDeleteAll(true)}
+                  >
+                    Xóa toàn bộ
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-ink-muted hover:text-ink text-[11px] px-2"
+                    onClick={() => setShowDeleteAll(false)}
+                    title="Đóng nút xóa toàn bộ"
+                  >
+                    Ẩn lại
+                  </Button>
+                </div>
+              ))}
             </div>
           </>
         }
@@ -184,8 +219,7 @@ export default function ReferralListTab({
         ) : items.length === 0 ? (
           <EmptyState
             title="Chưa có hồ sơ chuyển viện"
-            description="Nhập file Excel hoặc thêm hồ sơ thủ công."
-            action={<Button variant="primary" size="sm" icon={<Upload className="h-4 w-4" />} onClick={onImport}>Nhập Excel</Button>}
+            description="Bấm nút Nhập Excel ở góc trên hoặc Thêm hồ sơ thủ công."
           />
         ) : (
           <table className="w-full min-w-[1200px] border-collapse text-xs">
@@ -312,6 +346,33 @@ export default function ReferralListTab({
           if (confirmIds.length === 1) onDelete(confirmIds[0]);
           else onDeleteSelected(confirmIds);
           setConfirmIds(null);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteAll}
+        title="Xác nhận xóa toàn bộ danh sách"
+        message={
+          <div className="space-y-2">
+            <p className="font-bold text-rose-600">
+              ⚠️ CẢNH BÁO: Thao tác này sẽ xóa vĩnh viễn và không thể khôi phục!
+            </p>
+            <p>Bạn có chắc chắn muốn xóa TOÀN BỘ hồ sơ chuyển viện trong hệ thống không?</p>
+          </div>
+        }
+        tone="danger"
+        confirmLabel="Xóa toàn bộ"
+        loading={deletingAll}
+        onCancel={() => setConfirmDeleteAll(false)}
+        onConfirm={async () => {
+          setDeletingAll(true);
+          try {
+            await onDeleteAll();
+            setConfirmDeleteAll(false);
+            setShowDeleteAll(false);
+          } finally {
+            setDeletingAll(false);
+          }
         }}
       />
     </div>

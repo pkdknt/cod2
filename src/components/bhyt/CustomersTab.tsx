@@ -38,24 +38,24 @@ const EXPORT_COLS = [28, 16, 17, 14, 10, 35, 45, 14, 14, 18, 12, 15, 14, 17, 17,
 
 type EditFieldKey = keyof BhytCustomerRecord;
 
-const EDIT_FIELDS: { key: EditFieldKey; label: string; type?: 'text' | 'select' | 'textarea'; options?: string[] }[] = [
+const EDIT_FIELDS: { key: EditFieldKey; label: string; type?: 'text' | 'date' | 'select' | 'textarea'; options?: string[] }[] = [
   { key: 'hoTen', label: 'Họ tên *' },
   { key: 'maBHXH', label: 'Mã số BHXH' },
   { key: 'cccd', label: 'CCCD' },
-  { key: 'ngaySinh', label: 'Ngày sinh', type: 'text' },
+  { key: 'ngaySinh', label: 'Ngày sinh', type: 'date' },
   { key: 'gioiTinh', label: 'Giới tính', type: 'select', options: ['', 'Nam', 'Nữ', 'Khác'] },
   { key: 'noiKhaiSinh', label: 'Nơi đăng ký giấy khai sinh' },
   { key: 'noiKCB', label: 'Nơi đăng ký KCB ban đầu' },
-  { key: 'ngayBienLai', label: 'Ngày biên lai' },
+  { key: 'ngayBienLai', label: 'Ngày biên lai', type: 'date' },
   { key: 'soBienLai', label: 'Số biên lai' },
   { key: 'soTienDong', label: 'Tiền đóng' },
   { key: 'hoTroThem', label: 'Hỗ trợ thêm' },
   { key: 'thoiHanTheThang', label: 'Thời hạn thẻ (tháng)' },
   { key: 'maNVThu', label: 'Mã NV thu' },
   { key: 'dienThoai', label: 'Điện thoại' },
-  { key: 'hanThe', label: 'Hạn thẻ đến ngày' },
+  { key: 'hanThe', label: 'Hạn thẻ đến ngày', type: 'date' },
   { key: 'loaiHoSo', label: 'Gia hạn / Tăng mới', type: 'select', options: ['', 'Gia hạn', 'Tăng mới'] },
-  { key: 'ngayGoi', label: 'Ngày gọi' },
+  { key: 'ngayGoi', label: 'Ngày gọi', type: 'date' },
   { key: 'nguoiGioiThieu', label: 'Người quen / người nhà NV' },
   { key: 'workflowStatus', label: 'Trạng thái xử lý', type: 'select', options: ['Chưa liên hệ', 'Đã gọi', 'Đã gửi tin', 'Hẹn liên hệ lại', 'Không liên lạc được', 'Không có nhu cầu', 'Đã gia hạn'] },
   { key: 'ghiChu', label: 'Ghi chú', type: 'textarea' },
@@ -278,10 +278,10 @@ export default function CustomersTab({
             action={<Button variant="primary" size="sm" icon={<Upload className="h-4 w-4" />} onClick={onImport}>Nhập Excel</Button>}
           />
         ) : (
-          <table className="w-full min-w-[1100px] border-collapse text-xs">
-            <thead className="sticky top-0 z-20 bg-slate-50">
+          <table className="w-full min-w-[1250px] border-collapse text-xs">
+            <thead className="sticky top-0 z-20 bg-slate-50 shadow-[0_1px_0_0_#e2e8f0]">
               <tr className="border-b border-line text-[10px] font-bold uppercase text-ink-soft">
-                <th className="border border-line px-2 py-2">
+                <th className="border border-line bg-slate-50 px-2 py-2">
                   <input
                     type="checkbox"
                     aria-label="Chọn tất cả"
@@ -289,16 +289,18 @@ export default function CustomersTab({
                     onChange={(e) => list.setSelectedIds(e.target.checked ? items.map((i) => i._id) : [])}
                   />
                 </th>
-                <th className="border border-line px-2 py-2 text-center">STT</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">STT</th>
                 <SortHeader label="Họ tên" sortKey="name" activeKey={list.sortKey} direction={list.sortDirection} onSort={list.requestSort} />
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Ngày sinh</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Giới tính</th>
                 <SortHeader label="Mã BHXH" sortKey="bhxh" activeKey={list.sortKey} direction={list.sortDirection} onSort={list.requestSort} />
                 <SortHeader label="Điện thoại" sortKey="phone" activeKey={list.sortKey} direction={list.sortDirection} onSort={list.requestSort} align="center" />
                 <SortHeader label="Nơi KCB" sortKey="kcb" activeKey={list.sortKey} direction={list.sortDirection} onSort={list.requestSort} />
                 <SortHeader label="Hạn thẻ" sortKey="expiry" activeKey={list.sortKey} direction={list.sortDirection} onSort={list.requestSort} align="center" />
-                <th className="border border-line px-2 py-2 text-center">Còn lại</th>
-                <th className="border border-line px-2 py-2 text-center">Tình trạng thẻ</th>
-                <th className="border border-line px-2 py-2 text-center">Xử lý</th>
-                <th className="border border-line px-2 py-2 text-center">Tác vụ</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Còn lại</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Tình trạng thẻ</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Xử lý</th>
+                <th className="border border-line bg-slate-50 px-2 py-2 text-center">Tác vụ</th>
               </tr>
             </thead>
             <tbody>
@@ -326,15 +328,25 @@ export default function CustomersTab({
                       <div className="font-bold text-ink">{item.hoTen}</div>
                       {item.cccd && <div className="text-[10px] text-ink-muted">CCCD: {item.cccd}</div>}
                     </td>
+                    <td className="border border-line px-3 py-2 text-center font-semibold text-ink-soft whitespace-nowrap">
+                      {displayDate(item.ngaySinhISO || item.ngaySinh) || item.ngaySinh || '—'}
+                    </td>
+                    <td className="border border-line px-3 py-2 text-center font-semibold text-ink-soft whitespace-nowrap">
+                      {item.gioiTinh || '—'}
+                    </td>
                     <td className="border border-line px-3 py-2 font-semibold text-ink-soft">{item.maBHXH || '—'}</td>
                     <td className="border border-line px-3 py-2 text-center font-semibold text-ink-soft">{item.dienThoai || '—'}</td>
                     <td className="max-w-[220px] truncate border border-line px-3 py-2 text-ink-soft" title={item.noiKCB}>
                       {item.noiKCB || '—'}
                     </td>
-                    <td className="border border-line px-3 py-2 text-center font-semibold text-ink-soft">
+                    <td className="border border-line px-3 py-2 text-center font-semibold text-ink-soft whitespace-nowrap">
                       {displayDate(item.hanTheISO || item.hanThe) || '—'}
                     </td>
-                    <td className="border border-line px-3 py-2 text-center">{days === null ? '—' : dayText(item)}</td>
+                    <td className={`border border-line px-3 py-2 text-center font-bold whitespace-nowrap ${
+                      days === null ? 'text-ink-muted' : days < 0 ? 'text-danger' : days <= 15 ? 'text-warning' : 'text-primary-strong'
+                    }`}>
+                      {days === null ? '—' : dayText(item)}
+                    </td>
                     <td className="border border-line px-3 py-2 text-center">
                       <Badge tone={BUCKET_TONE[bucket]}>{EXPIRY_STATUS_META[bucket]}</Badge>
                     </td>
@@ -404,6 +416,19 @@ export default function CustomersTab({
                   <Textarea
                     value={String(editing[f.key] ?? '')}
                     onChange={(e) => onEditingChange({ ...editing, [f.key]: e.target.value })}
+                  />
+                ) : f.type === 'date' ? (
+                  <Input
+                    type="date"
+                    value={isoDate(editing[f.key] || editing[`${String(f.key)}ISO` as EditFieldKey])}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onEditingChange({
+                        ...editing,
+                        [f.key]: val ? displayDate(val) : '',
+                        [`${String(f.key)}ISO`]: val,
+                      });
+                    }}
                   />
                 ) : (
                   <Input

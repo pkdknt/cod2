@@ -15,7 +15,7 @@ export default function TableShell({ toolbar, children, footer, className }: {
           {toolbar}
         </div>
       )}
-      <div className="relative min-h-0 flex-1 overflow-auto">{children}</div>
+      <div className="relative min-h-0 flex-1 max-h-[64vh] overflow-auto">{children}</div>
       {footer}
     </div>
   );

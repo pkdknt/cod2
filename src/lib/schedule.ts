@@ -45,10 +45,12 @@ export function computeDoseDates(
       } else {
         const prevActual = parseDate(dates[i - 1]) || parseDate(dueOverrides[i - 1]) || computed[i - 1];
         const seq = prevActual ? sequentialInterval(plan, i) : null;
-        if (seq && computed[i - 1]) {
+        if (seq && seq.from === i - 1 && computed[i - 1]) {
           computed[i] = addInterval(computed[i - 1] as Date, seq);
         } else if (it && computed[it.from]) {
           computed[i] = addInterval(computed[it.from] as Date, it);
+        } else if (seq && computed[i - 1]) {
+          computed[i] = addInterval(computed[i - 1] as Date, seq);
         }
       }
     }

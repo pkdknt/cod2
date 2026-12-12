@@ -2,7 +2,15 @@
 
 import React, { useState } from 'react';
 import { FileSpreadsheet } from 'lucide-react';
-import { DATA, maskDateText, monthsAge, norm, parseDate } from '@/lib/vaccineData';
+import { DATA, fmtDate, maskDateText, monthsAge, norm, parseAgeRange, parseDate } from '@/lib/vaccineData';
+import { displayDate } from '@/lib/bhyt';
+import { computeDoseDates } from '@/lib/schedule';
+
+function formatExcelDateStr(v: unknown): string {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  return displayDate(s) || maskDateText(s);
+}
 
 interface ImportExcelModalProps {
   open: boolean;
@@ -162,44 +170,40 @@ export default function ImportExcelModal({ open, onClose, onImported }: ImportEx
             cleanVaccineStr = rawVaccine.replace(/mũi nhắc|mui nhac|nhắc|nhac/gi, '').trim();
           }
 
-          const matchedProto = DATA.protocols.find((p) =>
-            p.vaccine.toLowerCase().trim() === cleanVaccineStr.toLowerCase().trim() ||
-            p.vaccine.toLowerCase().includes(cleanVaccineStr.toLowerCase().trim()) ||
-            cleanVaccineStr.toLowerCase().includes(p.vaccine.toLowerCase().trim())
-          );
+          const cleanNorm = norm(cleanVaccineStr);
+          const matchedProto = DATA.protocols.find((p) => {
+            const pNorm = norm(p.vaccine);
+            return pNorm === cleanNorm || pNorm.includes(cleanNorm) || cleanNorm.includes(pNorm);
+          });
 
           if (matchedProto) {
             vaccine = matchedProto.vaccine;
             protocolId = matchedProto.id;
 
-            const allMatchingProtos = DATA.protocols.filter((p) => p.vaccine === matchedProto.vaccine);
+            const mNorm = norm(matchedProto.vaccine);
+            const allMatchingProtos = DATA.protocols.filter((p) => {
+              const pNorm = norm(p.vaccine);
+              return pNorm === mNorm || pNorm.includes(cleanNorm) || cleanNorm.includes(pNorm);
+            });
             if (allMatchingProtos.length > 1) {
               if (rawProtocol) {
-                const bestProto = allMatchingProtos.find((p) =>
-                  p.object.toLowerCase().includes(rawProtocol.toLowerCase().trim()) ||
-                  p.id.toLowerCase() === rawProtocol.toLowerCase().trim()
+                const rawP = norm(rawProtocol);
+                const bestProto = allMatchingProtos.find(
+                  (p) => norm(p.object).includes(rawP) || p.id.toLowerCase() === rawProtocol.toLowerCase().trim()
                 );
                 if (bestProto) protocolId = bestProto.id;
               } else {
-                const dobVal = findVal(['ngày sinh', 'ngay sinh', 'dob', 'birth', 'năm sinh']);
+                const dobVal = formatExcelDateStr(findVal(['ngày sinh', 'ngay sinh', 'dob', 'birth', 'năm sinh']));
                 const dobDate = dobVal ? parseDate(dobVal) : null;
                 if (dobDate) {
                   const ageMonths = monthsAge(dobDate, new Date());
-                  if (matchedProto.vaccine === 'Prevenar 13' || matchedProto.vaccine === 'Prevenar 20') {
-                    if (ageMonths < 7) {
-                      const p = allMatchingProtos.find((p) => p.id.includes('P2_0') || p.id.includes('P50_50'));
-                      if (p) protocolId = p.id;
-                    } else if (ageMonths < 12) {
-                      const p = allMatchingProtos.find((p) => p.id.includes('P3_1') || p.id.includes('P51_51'));
-                      if (p) protocolId = p.id;
-                    } else if (ageMonths < 24) {
-                      const p = allMatchingProtos.find((p) => p.id.includes('P4_2') || p.id.includes('P52_52'));
-                      if (p) protocolId = p.id;
-                    } else {
-                      const p = allMatchingProtos.find((p) => p.id.includes('ADULT') || p.id.includes('P53_53'));
-                      if (p) protocolId = p.id;
-                    }
-                  }
+                  const fit = allMatchingProtos.find((p) => {
+                    const { min, max } = parseAgeRange(p.object);
+                    if (min !== null && ageMonths < min) return false;
+                    if (max !== null && ageMonths > max) return false;
+                    return true;
+                  });
+                  if (fit) protocolId = fit.id;
                 }
               }
             }
@@ -222,7 +226,7 @@ export default function ImportExcelModal({ open, onClose, onImported }: ImportEx
 
         const dates = [1, 2, 3, 4, 5, 6].map((idx) => {
           const v = findDateVal(idx);
-          return v ? maskDateText(v) : '';
+          return v ? formatExcelDateStr(v) : '';
         });
 
         const dueOverrides = Array(6).fill('');
@@ -232,8 +236,18 @@ export default function ImportExcelModal({ open, onClose, onImported }: ImportEx
           const singleActualDate = findVal(['ngày tiêm', 'ngay tiem', 'ngày tiêm thực tế', 'ngay tiem thuc te']);
           const singlePlannedDate = findVal(['kế hoạch tiêm', 'ke hoach tiem', 'kế hoạch', 'ke hoach', 'ngày hẹn', 'ngay hen']);
 
-          if (singleActualDate) dates[doseIndex] = maskDateText(singleActualDate);
-          if (singlePlannedDate && doseIndex < 5) dueOverrides[doseIndex + 1] = maskDateText(singlePlannedDate);
+          if (singleActualDate) dates[doseIndex] = formatExcelDateStr(singleActualDate);
+          if (singlePlannedDate && doseIndex < 5) dueOverrides[doseIndex + 1] = formatExcelDateStr(singlePlannedDate);
+        }
+
+        // Automatically compute next appointment dates for all un-injected doses based on the protocol
+        if (protocolId !== 'CUSTOM') {
+          const computed = computeDoseDates(protocolId, dates, dueOverrides);
+          for (let i = 1; i < 6; i++) {
+            if (!dates[i] && !dueOverrides[i] && computed[i]) {
+              dueOverrides[i] = fmtDate(computed[i]);
+            }
+          }
         }
 
         const notes = Array(6).fill('');
@@ -244,9 +258,7 @@ export default function ImportExcelModal({ open, onClose, onImported }: ImportEx
           patientCode: findVal(['mã đối tượng', 'mã bn', 'ma doi tuong', 'mã bệnh nhân', 'code', 'patientcode']),
           patientName,
           phone: findVal(['số điện thoại', 'điện thoại', 'sđt', 'so dien thoai', 'phone', 'đt', 'dt']),
-          dob: findVal(['ngày sinh', 'ngay sinh', 'dob', 'birth', 'năm sinh'])
-            ? maskDateText(findVal(['ngày sinh', 'ngay sinh', 'dob', 'birth', 'năm sinh']))
-            : '',
+          dob: formatExcelDateStr(findVal(['ngày sinh', 'ngay sinh', 'dob', 'birth', 'năm sinh'])),
           gender: findVal(['giới tính', 'gioi tinh', 'gender', 'sex', 'nam/nữ']),
           address: findVal(['địa chỉ', 'dia chi', 'address', 'nơi ở', 'noi o']),
           vaccine,

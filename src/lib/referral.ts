@@ -122,26 +122,67 @@ export function normalizeBhyt(raw: unknown, bhytNo: unknown): string {
   return String(raw ?? '').trim() || 'Không';
 }
 
+/** Normalise gender to `'Nam' | 'Nữ' | ''`. */
+export function normalizeGender(raw: unknown): string {
+  const s = nkey(raw);
+  if (s === 'nam' || s === 'male' || s === 'm' || s === '1') return 'Nam';
+  if (s === 'nu' || s === 'female' || s === 'f' || s === '2' || s === '0') return 'Nữ';
+  return '';
+}
+
+/** Normalise VIP flag to `'Có' | 'Không'`. */
+export function normalizeVip(raw: unknown): string {
+  const s = nkey(raw);
+  if (/(^|\s)(co|yes|x|1|true|vip)(\s|$)/.test(s)) return 'Có';
+  return 'Không';
+}
+
+export function normalizeCallResult(raw: unknown): string {
+  const s = nkey(raw);
+  if (!s) return 'Chưa gọi';
+  const match = CALL_RESULTS.find((r) => nkey(r) === s);
+  if (match) return match;
+  if (s.includes('khong nghe') || s.includes('khong bat may')) return 'Không nghe máy';
+  if (s.includes('sai so') || s.includes('nham so')) return 'Sai số';
+  if (s.includes('tu van')) return 'Đã tư vấn';
+  if (s.includes('da nhap')) return 'Đã nhập viện';
+  if (s.includes('khong nhap')) return 'Không nhập viện';
+  if (s.includes('hen')) return 'Hẹn gọi lại';
+  if (s.includes('da goi')) return 'Đã gọi';
+  return 'Chưa gọi';
+}
+
+export function normalizeReferralStatus(raw: unknown): string {
+  const s = nkey(raw);
+  if (!s) return 'Mới';
+  const match = REFERRAL_STATUSES.find((r) => nkey(r) === s);
+  if (match) return match;
+  if (s.includes('hoan tat') || s.includes('xong')) return 'Hoàn tất';
+  if (s.includes('can goi')) return 'Cần gọi lại';
+  if (s.includes('theo doi')) return 'Đang theo dõi';
+  return 'Mới';
+}
+
 /** Alias map for fuzzy Excel column matching (first rule wins). */
 export const REFERRAL_COLUMN_RULES: [RegExp, string][] = [
-  [/ngay chuyen vien|ngay vao vien|ngay kham|^ngay$|^date$/, 'date'],
+  [/ngay chuyen vien|ngay chuyen|ngay vao vien|ngay kham|^ngay$|^date$/, 'date'],
   [/so nhap vien|so vao vien|ma vao vien|so ho so|so benh an|stt nhap vien/, 'admissionNo'],
   [/^ma bn$|ma benh nhan|ma nguoi benh|patient code|^mabn$/, 'patientCode'],
   [/^cccd$|^cmnd$|can cuoc|so dinh danh/, 'cccd'],
   [/ngay sinh|nam sinh|birth date|birthday/, 'birthDate'],
-  [/ho ten nguoi benh|ho va ten|ho ten|ten benh nhan|ten nguoi benh|^benh nhan$|patient name/, 'name'],
-  [/gioi tinh|^phai$|^sex$|^gender$/, 'gender'],
+  [/ho ten nguoi benh|ho va ten|ho & ten|ho ten|ten benh nhan|ten nguoi benh|^ten$|^benh nhan$|patient name/, 'name'],
+  [/gioi tinh|^phai$|^sex$|^gender$|^gt$/, 'gender'],
   [/^tuoi$|^age$/, 'age'],
   [/dia chi|ho khau thuong tru|noi cu tru|^address$/, 'address'],
-  [/dien thoai|^sdt$|^dt$|^phone$|^mobile$/, 'phone'],
+  [/dien thoai|^sdt$|^dt$|^so dt$|^phone$|^mobile$/, 'phone'],
   [/^bhyt$|bao hiem y te|^co bhyt$/, 'bhyt'],
   [/so bao hiem y te|so the bhyt|ma the bhyt|^the bhyt$|^ma bhyt$/, 'bhytNo'],
   [/^han the$|^han bhyt$|ngay het han|gia tri den|^den ngay$/, 'bhytExpiry'],
-  [/benh vien chuyen den|bv chuyen den|noi chuyen den|^chuyen den$|benh vien den|tuyen tren/, 'destinationHospital'],
-  [/^chan doan$|benh chinh|^ma benh$|^diagnosis$/, 'diagnosis'],
+  [/benh vien chuyen den|bv chuyen den|noi chuyen den|^chuyen den$|benh vien den|tuyen tren|^benh vien$/, 'destinationHospital'],
+  [/chan doan|benh chinh|^ma benh$|^diagnosis$/, 'diagnosis'],
   [/chi dinh dieu tri|^chi dinh$|^dich vu$|noi dung dieu tri|^treatment$/, 'treatment'],
   [/ten phong kham|phong kham|khoa phong|^khoa$|^clinic$/, 'clinic'],
-  [/bac sy kham benh|bac si kham benh|^bac sy$|^bac si$|^bs kham$|^doctor$/, 'doctor'],
+  [/bac sy kham benh|bac si kham benh|^bac sy$|^bac si$|^bs kham$|^bs$|^doctor$/, 'doctor'],
   [/ngay goi|ngay cskh|ngay lien he/, 'callDate'],
   [/ket qua goi|ket qua cskh|ket qua lien he/, 'callResult'],
   [/^trang thai$|^tinh trang$/, 'status'],

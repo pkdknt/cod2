@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { BarChart3, Send, Upload } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Tabs from '@/components/ui/Tabs';
@@ -15,6 +15,8 @@ export default function ChuyenVienPage() {
   const { toast } = useToast();
   const [tab, setTab] = useState('list');
   const [showImport, setShowImport] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [editing, setEditing] = useState<ReferralInput | null>(null);
 
   const list = useReferralList();
@@ -51,8 +53,39 @@ export default function ChuyenVienPage() {
     }
   };
 
+  const handleDeleteAll = async () => {
+    const res = await fetch('/api/cskh-chuyen-vien?all=true', { method: 'DELETE' });
+    const result = await res.json();
+    if (!res.ok) {
+      toast(result.message || 'Lỗi khi xóa toàn bộ hồ sơ', 'error');
+      return;
+    }
+    toast(result.message || 'Đã xóa toàn bộ hồ sơ chuyển viện.', 'success');
+    list.setSelectedIds([]);
+    list.refresh();
+  };
+
+  const openImport = () => fileInputRef.current?.click();
+
+  const onFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) {
+      setSelectedFile(f);
+      setShowImport(true);
+    }
+    e.target.value = '';
+  };
+
   return (
     <div className="flex flex-col gap-3">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".xlsx,.xls,.xlsm,.xlsb,.csv,.ods"
+        className="hidden"
+        onChange={onFilePicked}
+      />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-ink md:text-2xl">
@@ -62,7 +95,7 @@ export default function ChuyenVienPage() {
             Theo dõi bệnh nhân chuyển tuyến, ghi nhận kết quả gọi CSKH và xuất báo cáo.
           </p>
         </div>
-        <Button variant="primary" icon={<Upload className="h-4 w-4" />} onClick={() => setShowImport(true)}>
+        <Button variant="primary" icon={<Upload className="h-4 w-4" />} onClick={openImport}>
           Nhập Excel
         </Button>
       </div>
@@ -85,7 +118,7 @@ export default function ChuyenVienPage() {
           onSave={handleSave}
           onDelete={handleDelete}
           onDeleteSelected={handleDeleteSelected}
-          onImport={() => setShowImport(true)}
+          onDeleteAll={handleDeleteAll}
         />
       )}
 
@@ -93,7 +126,11 @@ export default function ChuyenVienPage() {
 
       <ImportReferralModal
         open={showImport}
-        onClose={() => setShowImport(false)}
+        file={selectedFile}
+        onClose={() => {
+          setShowImport(false);
+          setSelectedFile(null);
+        }}
         onImported={list.refresh}
       />
     </div>

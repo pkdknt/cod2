@@ -38,7 +38,7 @@ export function parseBhytDate(v: unknown): Date | null {
     return isNaN(d.getTime()) ? null : d;
   }
 
-  const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const iso = s.match(/^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})/);
   if (iso) {
     const d = new Date(+iso[1], +iso[2] - 1, +iso[3]);
     return isNaN(d.getTime()) ? null : d;

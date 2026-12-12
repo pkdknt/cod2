@@ -19,6 +19,7 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error('Lỗi khi nhập hồ sơ chuyển viện:', error);
-    return NextResponse.json({ success: false, message: 'Lỗi server' }, { status: 500 });
+    const message = error instanceof Error ? error.message : 'Lỗi server khi nhập hồ sơ chuyển viện';
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

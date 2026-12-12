@@ -134,8 +134,8 @@ export default function TheXanhPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageStyle size="A4 landscape" margin="4mm" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <PageStyle size="A4 landscape" margin="6mm" />
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-ink md:text-2xl">
             <FileSpreadsheet className="h-5 w-5 text-primary md:h-6 md:w-6" /> THẺ CHỨNG NHẬN SỨC KHỎE
@@ -159,7 +159,7 @@ export default function TheXanhPage() {
 
       <div className={`grid grid-cols-1 gap-4 ${showSettings ? 'xl:grid-cols-[360px_1fr]' : ''}`}>
         {showSettings && (
-          <div className="space-y-4">
+          <div className="space-y-4 print:hidden">
             <Card flush>
               <div className="p-5">
                 <CardHeader title="Dữ liệu nguồn" subtitle="Đọc file Excel (.xlsx / .csv)" />
@@ -218,6 +218,7 @@ export default function TheXanhPage() {
                     data={{ ...row, code: row.code || defaultCode }}
                     template={template}
                     signer={signerFor(pageIndex * 4 + i, signMode)}
+                    logoSrc="/logo-nhontam.png"
                   />
                 ))}
               </div>

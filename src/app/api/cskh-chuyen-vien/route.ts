@@ -51,6 +51,7 @@ export async function DELETE(req: Request) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     const idsParam = searchParams.get('ids');
+    if (searchParams.get('all') === 'true') return NextResponse.json(await ReferralService.deleteAll());
     if (idsParam) return NextResponse.json(await ReferralService.bulkDelete(idsParam.split(',')));
     if (id) return NextResponse.json(await ReferralService.delete(id));
     return NextResponse.json({ success: false, message: 'Thiếu ID' }, { status: 400 });

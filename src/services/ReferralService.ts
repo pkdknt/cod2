@@ -2,7 +2,19 @@ import CskhReferral from '@/models/CskhReferral';
 import { connectToDatabase } from '@/lib/mongodb';
 import { createUnaccentRegex } from '@/lib/search';
 import { buildPagination, type PageParams } from '@/lib/pagination';
-import { excelDate, needsCall, normalizeBhyt, todayReferralISO, type ReferralGroup, type ReferralInput, type ReferralRecord } from '@/lib/referral';
+import {
+  excelDate,
+  needsCall,
+  normalizeBhyt,
+  normalizeCallResult,
+  normalizeGender,
+  normalizeReferralStatus,
+  normalizeVip,
+  todayReferralISO,
+  type ReferralGroup,
+  type ReferralInput,
+  type ReferralRecord,
+} from '@/lib/referral';
 import type { Pagination, SortDirection } from '@/lib/types';
 
 export interface ReferralListFilters extends PageParams {
@@ -57,7 +69,7 @@ function normalizeRecord(data: ReferralInput): Record<string, unknown> {
   const src = data as Record<string, unknown>;
   const out: Record<string, unknown> = {};
 
-  if (isSet(src.date)) out.date = excelDate(data.date) || excelDate(new Date());
+  if (isSet(src.date)) out.date = excelDate(data.date) || todayReferralISO();
   for (const key of STRING_FIELDS) {
     if (isSet(src[key])) out[key] = String(data[key as keyof ReferralInput] ?? '').trim();
   }
@@ -65,7 +77,11 @@ function normalizeRecord(data: ReferralInput): Record<string, unknown> {
   for (const key of ['birthDate', 'bhytExpiry', 'callDate'] as const) {
     if (isSet(src[key]) && out[key]) out[key] = excelDate(out[key]);
   }
-  if (isSet(src.bhyt)) out.bhyt = normalizeBhyt(data.bhyt, data.bhytNo);
+  if (isSet(src.bhyt) || isSet(src.bhytNo)) out.bhyt = normalizeBhyt(data.bhyt, data.bhytNo);
+  if (isSet(src.gender)) out.gender = normalizeGender(data.gender);
+  if (isSet(src.vip)) out.vip = normalizeVip(data.vip);
+  if (isSet(src.callResult)) out.callResult = normalizeCallResult(data.callResult);
+  if (isSet(src.status)) out.status = normalizeReferralStatus(data.status);
 
   return out;
 }
@@ -150,18 +166,29 @@ export class ReferralService {
     await connectToDatabase();
     const docs = items
       .filter((r) => r.name || r.patientCode || r.admissionNo || r.phone)
-      .map((r) => ({
-        callResult: 'Chưa gọi',
-        status: 'Mới',
-        vip: 'Không',
-        bhyt: 'Không',
-        ...normalizeRecord(r),
-      }));
+      .map((r) => {
+        const normRec = normalizeRecord(r);
+        return {
+          date: todayReferralISO(),
+          callResult: 'Chưa gọi',
+          status: 'Mới',
+          vip: 'Không',
+          bhyt: 'Không',
+          ...normRec,
+          name: String(normRec.name || r.patientCode || r.admissionNo || r.phone || 'Chưa rõ').trim(),
+        };
+      });
 
     if (docs.length === 0) return { received: items.length, inserted: 0, skipped: items.length };
 
     await CskhReferral.insertMany(docs, { ordered: false });
     return { received: items.length, inserted: docs.length, skipped: items.length - docs.length };
+  }
+
+  static async deleteAll(): Promise<{ success: boolean; message: string }> {
+    await connectToDatabase();
+    await CskhReferral.deleteMany({});
+    return { success: true, message: 'Đã xóa toàn bộ hồ sơ chuyển viện.' };
   }
 
   static async delete(id: string): Promise<{ success: boolean; message: string }> {

@@ -930,7 +930,9 @@ export function parseSchedule(s: string) {
   }
 
   raw.split(/\n|;/).forEach((line) => {
-    const l = norm(line).replace(/lieu/g, "mui");
+    const l = norm(line)
+      .replace(/lieu/g, "mui")
+      .replace(/mui\s+dau\s+tien/g, "mui 1");
     let idx: number | null = null;
     const mm = l.match(/mui\s*(\d+)/);
     if (mm) idx = +mm[1] - 1;
