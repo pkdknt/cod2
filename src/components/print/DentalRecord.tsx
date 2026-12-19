@@ -211,52 +211,54 @@ function AdminBlock({ record, header }: { record: DentalRecord; header: DentalHe
 function BackLeftBlock({ record, header }: { record: DentalRecord; header: DentalHeader }) {
   const yearText = val(record.namKy) || '2026';
   return (
-    <div>
-      <b>3. Hình vẽ mô tả tổn thương khi vào viện</b>
-      <div className="dr-lesion-diagram">
-        <div className="dr-lesion-grid">
-          {LESION_DIAGRAMS.map((item) => (
-            <div key={item.label} className="dr-lesion-item">
-              <div className="dr-lesion-imgbox">
-                <img src={item.src} alt={item.label} />
+    <div className="dr-back-left">
+      <div>
+        <b>3. Hình vẽ mô tả tổn thương khi vào viện</b>
+        <div className="dr-lesion-diagram">
+          <div className="dr-lesion-grid">
+            {LESION_DIAGRAMS.map((item) => (
+              <div key={item.label} className="dr-lesion-item">
+                <div className="dr-lesion-imgbox">
+                  <img src={item.src} alt={item.label} />
+                </div>
+                <div className="dr-lesion-label">{item.label}</div>
               </div>
-              <div className="dr-lesion-label">{item.label}</div>
-            </div>
-          ))}
+            ))}
+          </div>
+          <div className="dr-cleft-note">
+            1 và 4 là khe hở môi.
+            <br />
+            2 và 5 là khe hở xương ổ răng
+            <br />
+            3 và 6 là khe hở cung hàm
+            <br />
+            7 và 8 là khe hở vòm miệng
+            <br />
+            9 là khe hở vòm miệng mềm
+          </div>
         </div>
-        <div className="dr-cleft-note">
-          1 và 4 là khe hở môi.
-          <br />
-          2 và 5 là khe hở xương ổ răng
-          <br />
-          3 và 6 là khe hở cung hàm
-          <br />
-          7 và 8 là khe hở vòm miệng
-          <br />
-          9 là khe hở vòm miệng mềm
-        </div>
+
+        <div className="dr-section-title">4. Tóm tắt bệnh án:</div>
+        {Array.from({ length: 7 }).map((_, r) => (
+          <div key={r} className="dr-para-line">
+            {r === 0 ? val(record.quaTrinhBenhLy) : ''}
+          </div>
+        ))}
+
+        <div className="dr-section-title">5. Chẩn đoán của khoa khám bệnh:</div>
+        {Array.from({ length: 3 }).map((_, r) => (
+          <div key={r} className="dr-para-line">
+            {r === 0 ? val(record.chanDoan) : ''}
+          </div>
+        ))}
+
+        <div className="dr-section-title">6. Đã xử lý của tuyến dưới:</div>
+        {Array.from({ length: 8 }).map((_, r) => (
+          <div key={r} className="dr-para-line">
+            {r === 0 ? val(record.xuTri) : ''}
+          </div>
+        ))}
       </div>
-
-      <div className="dr-section-title">4. Tóm tắt bệnh án:</div>
-      {Array.from({ length: 7 }).map((_, r) => (
-        <div key={r} className="dr-para-line">
-          {r === 0 ? val(record.quaTrinhBenhLy) : ''}
-        </div>
-      ))}
-
-      <div className="dr-section-title">5. Chẩn đoán của khoa khám bệnh:</div>
-      {Array.from({ length: 3 }).map((_, r) => (
-        <div key={r} className="dr-para-line">
-          {r === 0 ? val(record.chanDoan) : ''}
-        </div>
-      ))}
-
-      <div className="dr-section-title">6. Đã xử lý của tuyến dưới:</div>
-      {Array.from({ length: 9 }).map((_, r) => (
-        <div key={r} className="dr-para-line">
-          {r === 0 ? val(record.xuTri) : ''}
-        </div>
-      ))}
 
       <div className="dr-outpatient-block">
         <div className="dr-section-title">
@@ -405,7 +407,6 @@ export default function DentalRecord({
             <AdminBlock record={record} header={header} />
           </div>
         </div>
-        <div className="dr-page-no">Hồ sơ {index + 1} — Mặt trước</div>
       </section>
 
       {/* BACK */}
@@ -418,7 +419,6 @@ export default function DentalRecord({
             <BackRightBlock record={record} />
           </div>
         </div>
-        <div className="dr-page-no">Hồ sơ {index + 1} — Mặt sau</div>
       </section>
     </>
   );
