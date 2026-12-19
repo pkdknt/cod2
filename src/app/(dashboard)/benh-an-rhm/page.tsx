@@ -32,6 +32,7 @@ export default function BenhAnRhmPage() {
   const [from, setFrom] = useState('1');
   const [to, setTo] = useState('');
   const [side, setSide] = useState<Side>('both');
+  const [exportingPdf, setExportingPdf] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const record = records[current] ?? {};
@@ -99,6 +100,7 @@ export default function BenhAnRhmPage() {
   const lastIndex = toN >= fromN ? toN - 1 : -1;
 
   const handlePdf = async () => {
+    setExportingPdf(true);
     try {
       await exportElementsToPdf('.dr-sheet:not(.dr-hidden)', {
         fileName: `Benh_an_RHM_${new Date().toISOString().slice(0, 10)}.pdf`,
@@ -108,6 +110,8 @@ export default function BenhAnRhmPage() {
       toast('Đã xuất PDF.', 'success');
     } catch (err) {
       toast((err as Error).message, 'error');
+    } finally {
+      setExportingPdf(false);
     }
   };
 
@@ -125,7 +129,7 @@ export default function BenhAnRhmPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" icon={<Upload className="h-4 w-4" />} onClick={() => fileRef.current?.click()}>Nhập Excel</Button>
-          <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={handlePdf}>Xuất PDF</Button>
+          <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={handlePdf} loading={exportingPdf}>Xuất PDF</Button>
           <Button variant="primary" icon={<Printer className="h-4 w-4" />} onClick={printNow}>In</Button>
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" onChange={handleImport} className="hidden" />
         </div>

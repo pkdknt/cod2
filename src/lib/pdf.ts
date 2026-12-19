@@ -11,6 +11,35 @@ export interface PdfExportOptions {
   scale?: number;
 }
 
+const UNSUPPORTED_COLOR_RE = /\b(?:oklch|oklab|lab|lch|color-mix)\([^)]*(?:\([^)]*\)[^)]*)*\)/gi;
+
+/**
+ * Strip CSS Color 4 functions (`oklch`, `lab`, `oklab`, `lch`, `color-mix`) from
+ * the cloned document's stylesheets so html2canvas v1.4.1 never throws
+ * "Attempting to parse an unsupported color function".
+ */
+function sanitizeClonedStyles(clonedDoc: Document): void {
+  const collected: string[] = [];
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      const rules = sheet.cssRules;
+      if (!rules) continue;
+      for (const rule of Array.from(rules)) {
+        const text = rule.cssText;
+        if (!text) continue;
+        collected.push(text.replace(UNSUPPORTED_COLOR_RE, '#111827'));
+      }
+    } catch {
+      // Cross-origin stylesheet — skip safely
+    }
+  }
+
+  clonedDoc.querySelectorAll('link[rel="stylesheet"], style').forEach((el) => el.remove());
+  const style = clonedDoc.createElement('style');
+  style.textContent = collected.join('\n');
+  clonedDoc.head.appendChild(style);
+}
+
 export async function exportElementsToPdf(
   selector: string,
   options: PdfExportOptions
@@ -40,11 +69,13 @@ export async function exportElementsToPdf(
       useCORS: true,
       logging: false,
       removeContainer: true,
+      onclone: (clonedDoc) => {
+        sanitizeClonedStyles(clonedDoc);
+      },
     });
     const image = canvas.toDataURL('image/jpeg', 0.92);
     if (i > 0) pdf.addPage();
     pdf.addImage(image, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
-    // Yield to the main thread between pages so the browser stays responsive
     if (i < nodes.length - 1) {
       await new Promise<void>((r) => setTimeout(r, 0));
     }
