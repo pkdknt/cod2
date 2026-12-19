@@ -152,7 +152,7 @@ function AdminBlock({ record, header }: { record: DentalRecord; header: DentalHe
       <div className="dr-row">
         12. Đến khám bệnh ngày:{' '}
         <span className="dr-line dr-inline-full">{val(record.denKhamLuc)}</span>
-        &nbsp; 1.Y tế &nbsp; 2.Tự đến <span className="dr-checkbox">X</span>
+        &nbsp; 1.Y tế <span className="dr-checkbox" /> &nbsp; 2.Tự đến <span className="dr-checkbox">X</span>
       </div>
       <div className="dr-row">
         13. Chẩn đoán và xử lý của nơi giới thiệu:{' '}
