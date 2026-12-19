@@ -96,29 +96,33 @@
   line-height: 1.44;
 }
 
+.dr-front-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 3mm;
+  margin-bottom: 4mm;
+}
+
 .dr-clinic-tl {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 16.5px;
+  font-size: 14.5px;
   line-height: 1.32;
+  white-space: nowrap;
 }
 
 .dr-code-tr {
-  position: absolute;
-  right: 0;
-  top: 0;
-  font-size: 16.5px;
+  font-size: 14.5px;
   line-height: 1.32;
   text-align: left;
+  white-space: nowrap;
 }
 
 .dr-main-title {
   text-align: center;
-  font-size: 26px;
+  font-size: 20px;
   font-weight: bold;
   line-height: 1.25;
-  padding-top: 1mm;
+  padding-top: 0.5mm;
 }
 
 .dr-section-title {

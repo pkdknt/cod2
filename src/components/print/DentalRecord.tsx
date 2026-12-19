@@ -82,29 +82,29 @@ function AdminBlock({ record, header }: { record: DentalRecord; header: DentalHe
   const hasBhyt = Boolean(val(record.soTheBHYT) || val(record.bhytDen));
   return (
     <div className="dr-front-admin">
-      <div className="dr-clinic-tl">
-        {header.soYTe}
-        <br />
-        <b>{header.tenPhongKham}</b>
-        <br />
-        {header.khoa}
-      </div>
+      <div className="dr-front-header">
+        <div className="dr-clinic-tl">
+          {header.soYTe}
+          <br />
+          <b>{header.tenPhongKham}</b>
+          <br />
+          {header.khoa}
+        </div>
 
-      <div className="dr-code-tr">
-        MS16/BV-01
-        <br />
-        Số ngoại trú: {val(record.soNgoaiTru) || '................'}
-        <br />
-        Số lưu trữ: {val(record.soLuuTru) || '................'}
-      </div>
+        <div className="dr-main-title">
+          {header.tieuDe1}
+          <br />
+          {header.tieuDe2}
+        </div>
 
-      <div className="dr-main-title">
-        {header.tieuDe1}
-        <br />
-        {header.tieuDe2}
+        <div className="dr-code-tr">
+          MS16/BV-01
+          <br />
+          Số ngoại trú: {val(record.soNgoaiTru) || '................'}
+          <br />
+          Số lưu trữ: {val(record.soLuuTru) || '................'}
+        </div>
       </div>
-
-      <div style={{ height: '12mm' }} />
 
       <div className="dr-section-title">I. HÀNH CHÍNH:</div>
       <div className="dr-row">
