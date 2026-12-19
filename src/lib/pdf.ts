@@ -31,17 +31,23 @@ export async function exportElementsToPdf(
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
+  const defaultScale = (options.format ?? 'a3') === 'a3' ? 1.65 : 2;
 
   for (let i = 0; i < nodes.length; i++) {
     const canvas = await html2canvas(nodes[i], {
-      scale: options.scale ?? 2,
+      scale: options.scale ?? defaultScale,
       backgroundColor: '#ffffff',
       useCORS: true,
       logging: false,
+      removeContainer: true,
     });
-    const image = canvas.toDataURL('image/jpeg', 0.95);
+    const image = canvas.toDataURL('image/jpeg', 0.92);
     if (i > 0) pdf.addPage();
-    pdf.addImage(image, 'JPEG', 0, 0, pageWidth, pageHeight);
+    pdf.addImage(image, 'JPEG', 0, 0, pageWidth, pageHeight, undefined, 'FAST');
+    // Yield to the main thread between pages so the browser stays responsive
+    if (i < nodes.length - 1) {
+      await new Promise<void>((r) => setTimeout(r, 0));
+    }
   }
 
   pdf.save(options.fileName);
