@@ -127,3 +127,16 @@ export const DENTAL_COLUMN_RULES: [RegExp, string][] = [
 
 /** The 6 lesion diagrams of the dental record (labels only; drawings optional). */
 export const LESION_LABELS = ['Phải', 'Thẳng', 'Trái', 'Hàm trên và họng', 'Hàm dưới', 'Phân loại khe hở'];
+
+/** Extract { dd, mm, yyyy } from `dd/mm/yyyy` or `"HH giờ MM phút SS giây, ngày dd/mm/yyyy"`. */
+export function parseDentalDateParts(v?: string): { dd: string; mm: string; yyyy: string } | null {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  const m = s.match(/(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})/);
+  if (!m) return null;
+  return {
+    dd: m[1].padStart(2, '0'),
+    mm: m[2].padStart(2, '0'),
+    yyyy: m[3],
+  };
+}

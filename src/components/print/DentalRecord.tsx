@@ -1,5 +1,5 @@
 import React from 'react';
-import { type DentalHeader, type DentalRecord } from '@/lib/dentalRecord';
+import { parseDentalDateParts, type DentalHeader, type DentalRecord } from '@/lib/dentalRecord';
 
 interface VitalLine {
   label: string;
@@ -209,7 +209,11 @@ function AdminBlock({ record, header }: { record: DentalRecord; header: DentalHe
 }
 
 function BackLeftBlock({ record, header }: { record: DentalRecord; header: DentalHeader }) {
-  const yearText = val(record.namKy) || '2026';
+  const dateParts = parseDentalDateParts(record.denKhamLuc);
+  const yearText = val(record.namKy) || dateParts?.yyyy || '2026';
+  const signDateLine = dateParts
+    ? `Ngày ${dateParts.dd} tháng ${dateParts.mm} năm ${yearText}`
+    : `Ngày.......tháng.......năm ${yearText}`;
   return (
     <div className="dr-back-left">
       <div>
@@ -239,7 +243,7 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
         </div>
 
         <div className="dr-section-title">4. Tóm tắt bệnh án:</div>
-        {Array.from({ length: 7 }).map((_, r) => (
+        {Array.from({ length: 5 }).map((_, r) => (
           <div key={r} className="dr-para-line">
             {r === 0 ? val(record.quaTrinhBenhLy) : ''}
           </div>
@@ -253,7 +257,7 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
         ))}
 
         <div className="dr-section-title">6. Đã xử lý của tuyến dưới:</div>
-        {Array.from({ length: 8 }).map((_, r) => (
+        {Array.from({ length: 5 }).map((_, r) => (
           <div key={r} className="dr-para-line">
             {r === 0 ? val(record.xuTri) : ''}
           </div>
@@ -262,7 +266,7 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
 
       <div className="dr-outpatient-block">
         <div className="dr-section-title">
-          7. Điều trị ngoại trú từ ngày ....../....../........ đến ngày ....../....../........
+          7. Điều trị ngoại trú từ ngày {dateParts ? `${dateParts.dd}/${dateParts.mm}/${dateParts.yyyy}` : '....../....../........'} đến ngày ....../....../........
         </div>
         <div className="dr-signs">
           <div>
@@ -270,7 +274,7 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
             <div className="dr-sign-name">Họ và tên................................................................</div>
           </div>
           <div>
-            <i>Ngày.......tháng.......năm {yearText}</i>
+            <i>{signDateLine}</i>
             <br />
             <b>{header.bacSyKhamBenh || 'BÁC SỸ KHÁM BỆNH'}</b>
             <div className="dr-sign-name">Họ và tên................................................................</div>
@@ -282,13 +286,17 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
 }
 
 function BackRightBlock({ record }: { record: DentalRecord }) {
-  const yearText = val(record.namKy) || '2026';
+  const dateParts = parseDentalDateParts(record.denKhamLuc);
+  const yearText = val(record.namKy) || dateParts?.yyyy || '2026';
+  const signDateLine = dateParts
+    ? `Ngày ${dateParts.dd} tháng ${dateParts.mm} năm ${yearText}`
+    : `Ngày......tháng......năm ${yearText}`;
   return (
     <div className="dr-summary-box">
       <div className="dr-top-title">TỔNG KẾT BỆNH ÁN:</div>
 
       <b>1. Quá trình bệnh lý và diễn biến lâm sàng:</b>
-      {Array.from({ length: 6 }).map((_, r) => (
+      {Array.from({ length: 5 }).map((_, r) => (
         <div key={r} className="dr-para-line">
           {r === 0 ? val(record.quaTrinhBenhLy) : ''}
         </div>
@@ -320,7 +328,7 @@ function BackRightBlock({ record }: { record: DentalRecord }) {
       </div>
 
       <b>4. Phương pháp điều trị:</b>
-      {Array.from({ length: 4 }).map((_, r) => (
+      {Array.from({ length: 3 }).map((_, r) => (
         <div key={r} className="dr-para-line">
           {r === 0 ? val(record.xuTri) : ''}
         </div>
@@ -332,9 +340,11 @@ function BackRightBlock({ record }: { record: DentalRecord }) {
       ))}
 
       <b>6. Hướng điều trị và các chế độ tiếp theo:</b>
-      {Array.from({ length: 10 }).map((_, r) => (
-        <div key={r} className="dr-para-line" />
-      ))}
+      <div className="dr-sec6-lines">
+        {Array.from({ length: 11 }).map((_, r) => (
+          <div key={r} className="dr-para-line" />
+        ))}
+      </div>
 
       <table className="dr-record-table">
         <tbody>
@@ -365,7 +375,7 @@ function BackRightBlock({ record }: { record: DentalRecord }) {
             <td className="dr-rec-right">
               <div className="dr-rec-doctor">
                 <div>
-                  <div className="date">Ngày......tháng......năm {yearText}</div>
+                  <div className="date">{signDateLine}</div>
                   <b>Bác sỹ điều trị</b>
                 </div>
                 <div className="dr-rec-line">Họ tên..............................</div>

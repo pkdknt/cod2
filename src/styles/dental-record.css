@@ -269,7 +269,8 @@
 }
 
 .dr-outpatient-block {
-  margin-top: 4px;
+  margin-top: 6px;
+  padding-bottom: 4mm;
 }
 
 .dr-signs {
@@ -277,12 +278,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 10mm;
   text-align: center;
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 16px;
 }
 
 .dr-sign-name {
-  margin-top: 42px;
+  margin-top: 34mm;
   text-align: left;
 }
 
@@ -338,9 +339,18 @@
   border-left-width: 1px;
 }
 
+.dr-sec6-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  min-height: 0;
+}
+
 .dr-record-table {
   border: 1px solid #333;
-  margin-top: auto;
+  margin-top: 2px;
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
@@ -355,15 +365,15 @@
   vertical-align: top;
 }
 
-.dr-rec-left { width: 42%; }
-.dr-rec-mid { width: 27%; }
-.dr-rec-right { width: 31%; }
+.dr-rec-left { width: 36%; }
+.dr-rec-mid { width: 32%; }
+.dr-rec-right { width: 32%; }
 
 .dr-rec-title {
   text-align: center;
   font-weight: bold;
   font-size: 15px;
-  padding: 2px 4px;
+  padding: 3px 4px;
 }
 
 .dr-rec-sub {
@@ -387,7 +397,7 @@
 .dr-rec-left-row {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  min-height: 20px;
+  min-height: 6.8mm;
   border-bottom: 1px solid #333;
 }
 
@@ -405,12 +415,13 @@
 }
 
 .dr-rec-person {
-  padding: 4px 6px;
-  height: 66px;
+  padding: 5px 7px;
+  height: 26mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-bottom: 1px solid #333;
+  box-sizing: border-box;
 }
 
 .dr-rec-person:last-child {
@@ -424,12 +435,13 @@
 }
 
 .dr-rec-doctor {
-  padding: 4px 6px;
+  padding: 5px 7px;
   text-align: center;
-  height: 132px;
+  height: 52mm;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .dr-rec-doctor .date {

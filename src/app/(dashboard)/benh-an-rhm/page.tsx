@@ -18,6 +18,7 @@ import {
   type DentalHeader,
   type DentalRecord as DentalRecordType,
 } from '@/lib/dentalRecord';
+import { formatCoverAdmissionDateTime, formatCoverBirthDate } from '@/lib/recordCover';
 import '@/styles/print.css';
 import '@/styles/dental-record.css';
 
@@ -72,6 +73,10 @@ export default function BenhAnRhmPage() {
         .map((r) => {
           const rec: DentalRecordType = {};
           for (const [k, v] of Object.entries(r)) (rec as Record<string, unknown>)[k] = v == null ? '' : String(v).trim();
+          if (rec.hoTen) rec.hoTen = rec.hoTen.toUpperCase();
+          if (rec.namSinh) rec.namSinh = formatCoverBirthDate(rec.namSinh);
+          if (rec.bhytDen) rec.bhytDen = formatCoverBirthDate(rec.bhytDen);
+          if (rec.denKhamLuc) rec.denKhamLuc = formatCoverAdmissionDateTime(rec.denKhamLuc);
           return rec;
         })
         .filter((r) => r.hoTen || r.soNgoaiTru || r.soLuuTru);
