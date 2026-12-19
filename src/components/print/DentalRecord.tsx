@@ -1,5 +1,5 @@
 import React from 'react';
-import { LESION_LABELS, type DentalHeader, type DentalRecord } from '@/lib/dentalRecord';
+import { type DentalHeader, type DentalRecord } from '@/lib/dentalRecord';
 
 interface VitalLine {
   label: string;
@@ -13,6 +13,24 @@ const VITAL_ROWS: Record<number, VitalLine> = {};
   VITAL_ROWS[start + 2] = { label: 'Nhiệt độ:', unit: '°C' };
   VITAL_ROWS[start + 3] = { label: 'Nhịp thở:', unit: 'lần/phút' };
 });
+
+const LESION_DIAGRAMS = [
+  { label: 'Phải', src: '/lesions/phai.png' },
+  { label: 'Thẳng', src: '/lesions/thang.png' },
+  { label: 'Trái', src: '/lesions/trai.png' },
+  { label: 'Hàm trên và họng', src: '/lesions/hamtren.png' },
+  { label: 'Hàm dưới', src: '/lesions/hamduoi.png' },
+  { label: 'Phân loại khe hở', src: '/lesions/kheho.png' },
+];
+
+const RECORD_ATTACHMENTS = [
+  '- X - quang',
+  '- CT Scanner',
+  '- Siêu âm',
+  '- Xét nghiệm',
+  '- Khác................',
+  '- Toàn bộ hồ sơ',
+];
 
 function val(v?: string) {
   return v && String(v).trim() ? String(v).trim() : '';
@@ -190,22 +208,170 @@ function AdminBlock({ record, header }: { record: DentalRecord; header: DentalHe
   );
 }
 
-function BackHead({ header }: { header: DentalHeader }) {
+function BackLeftBlock({ record, header }: { record: DentalRecord; header: DentalHeader }) {
+  const yearText = val(record.namKy) || '2026';
   return (
-    <div className="dr-head">
-      <div className="syte">{header.soYTe}</div>
-      <div className="pk">{header.tenPhongKham}</div>
-      <div className="tieude">{header.tieuDe1}</div>
-      <div className="tieude">{header.tieuDe2}</div>
-      <div className="khoa">{header.khoa}</div>
+    <div>
+      <b>3. Hình vẽ mô tả tổn thương khi vào viện</b>
+      <div className="dr-lesion-diagram">
+        <div className="dr-lesion-grid">
+          {LESION_DIAGRAMS.map((item) => (
+            <div key={item.label} className="dr-lesion-item">
+              <div className="dr-lesion-imgbox">
+                <img src={item.src} alt={item.label} />
+              </div>
+              <div className="dr-lesion-label">{item.label}</div>
+            </div>
+          ))}
+        </div>
+        <div className="dr-cleft-note">
+          1 và 4 là khe hở môi.
+          <br />
+          2 và 5 là khe hở xương ổ răng
+          <br />
+          3 và 6 là khe hở cung hàm
+          <br />
+          7 và 8 là khe hở vòm miệng
+          <br />
+          9 là khe hở vòm miệng mềm
+        </div>
+      </div>
+
+      <div className="dr-section-title">4. Tóm tắt bệnh án:</div>
+      {Array.from({ length: 7 }).map((_, r) => (
+        <div key={r} className="dr-para-line">
+          {r === 0 ? val(record.quaTrinhBenhLy) : ''}
+        </div>
+      ))}
+
+      <div className="dr-section-title">5. Chẩn đoán của khoa khám bệnh:</div>
+      {Array.from({ length: 3 }).map((_, r) => (
+        <div key={r} className="dr-para-line">
+          {r === 0 ? val(record.chanDoan) : ''}
+        </div>
+      ))}
+
+      <div className="dr-section-title">6. Đã xử lý của tuyến dưới:</div>
+      {Array.from({ length: 9 }).map((_, r) => (
+        <div key={r} className="dr-para-line">
+          {r === 0 ? val(record.xuTri) : ''}
+        </div>
+      ))}
+
+      <div className="dr-outpatient-block">
+        <div className="dr-section-title">
+          7. Điều trị ngoại trú từ ngày ....../....../........ đến ngày ....../....../........
+        </div>
+        <div className="dr-signs">
+          <div>
+            <b>{header.giamDocPhongKham || 'GIÁM ĐỐC PHÒNG KHÁM'}</b>
+            <div className="dr-sign-name">Họ và tên................................................................</div>
+          </div>
+          <div>
+            <i>Ngày.......tháng.......năm {yearText}</i>
+            <br />
+            <b>{header.bacSyKhamBenh || 'BÁC SỸ KHÁM BỆNH'}</b>
+            <div className="dr-sign-name">Họ và tên................................................................</div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-function BackRow({ label, value }: { label: string; value?: string }) {
+function BackRightBlock({ record }: { record: DentalRecord }) {
+  const yearText = val(record.namKy) || '2026';
   return (
-    <div className="dr-row">
-      <b>{label}</b> {val(value)}
+    <div className="dr-summary-box">
+      <div className="dr-top-title">TỔNG KẾT BỆNH ÁN:</div>
+
+      <b>1. Quá trình bệnh lý và diễn biến lâm sàng:</b>
+      {Array.from({ length: 6 }).map((_, r) => (
+        <div key={r} className="dr-para-line">
+          {r === 0 ? val(record.quaTrinhBenhLy) : ''}
+        </div>
+      ))}
+
+      <b>2. Tóm tắt kết quả xét nghiệm cận lâm sàng có giá trị chẩn đoán:</b>
+      {Array.from({ length: 3 }).map((_, r) => (
+        <div key={r} className="dr-para-line" />
+      ))}
+
+      <b>3. Chẩn đoán ra viện:</b>
+      <div className="dr-diag-row">
+        <span className="dr-diag-text">- Bệnh chính: {val(record.chanDoan)}</span>
+        <span className="dr-icd-boxes">
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+        </span>
+      </div>
+      <div className="dr-diag-row">
+        <span className="dr-diag-text">- Bệnh kèm theo <i>(nếu có)</i>:</span>
+        <span className="dr-icd-boxes">
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+          <span className="dr-icd-box" />
+        </span>
+      </div>
+
+      <b>4. Phương pháp điều trị:</b>
+      {Array.from({ length: 4 }).map((_, r) => (
+        <div key={r} className="dr-para-line">
+          {r === 0 ? val(record.xuTri) : ''}
+        </div>
+      ))}
+
+      <b>5. Tình trạng người bệnh ra viện:</b>
+      {Array.from({ length: 3 }).map((_, r) => (
+        <div key={r} className="dr-para-line" />
+      ))}
+
+      <b>6. Hướng điều trị và các chế độ tiếp theo:</b>
+      {Array.from({ length: 10 }).map((_, r) => (
+        <div key={r} className="dr-para-line" />
+      ))}
+
+      <table className="dr-record-table">
+        <tbody>
+          <tr>
+            <td className="dr-rec-left">
+              <div className="dr-rec-title">Hồ sơ, phim, ảnh</div>
+              <div className="dr-rec-sub">
+                <div>Loại</div>
+                <div>Số tờ</div>
+              </div>
+              {RECORD_ATTACHMENTS.map((item) => (
+                <div key={item} className="dr-rec-left-row">
+                  <div>{item}</div>
+                  <div />
+                </div>
+              ))}
+            </td>
+            <td className="dr-rec-mid">
+              <div className="dr-rec-person">
+                <b>Người giao hồ sơ:</b>
+                <div className="dr-rec-line">Họ tên...........................</div>
+              </div>
+              <div className="dr-rec-person">
+                <b>Người nhận hồ sơ:</b>
+                <div className="dr-rec-line">Họ tên...........................</div>
+              </div>
+            </td>
+            <td className="dr-rec-right">
+              <div className="dr-rec-doctor">
+                <div>
+                  <div className="date">Ngày......tháng......năm {yearText}</div>
+                  <b>Bác sỹ điều trị</b>
+                </div>
+                <div className="dr-rec-line">Họ tên..............................</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -244,54 +410,12 @@ export default function DentalRecord({
 
       {/* BACK */}
       <section className={`dr-sheet${showBack ? '' : ' dr-hidden'}${backLast ? ' dr-no-break' : ''}`}>
-        <BackHead header={header} />
-        <div className="dr-grid-back">
-          <div className="dr-half" style={{ display: 'flex', flexDirection: 'column', gap: '2mm' }}>
-            <div className="dr-section-title">3. HÌNH VẼ MÔ TẢ TỔN THƯƠNG</div>
-            <div className="dr-lesion-grid">
-              {LESION_LABELS.map((label) => (
-                <div key={label}>
-                  <div className="dr-lesion-box">(hình vẽ)</div>
-                  <div className="dr-lesion-label">{label}</div>
-                </div>
-              ))}
-            </div>
-            <div className="dr-section" style={{ marginTop: '2mm' }}>
-              <BackRow label="4. Tóm tắt bệnh án:" value={record.quaTrinhBenhLy} />
-            </div>
-            <div className="dr-section">
-              <BackRow label="5. Chẩn đoán:" value={record.chanDoan} />
-            </div>
-            <div className="dr-section">
-              <BackRow label="6. Xử lý tuyến dưới:" value={record.chanDoanNoiGioiThieu} />
-            </div>
-            <div className="dr-section">
-              <BackRow label="7. Điều trị ngoại trú:" value={record.xuTri} />
-            </div>
-            <div className="dr-sign">
-              <div>
-                <div className="role">{header.giamDocPhongKham}</div>
-                <div className="space" />
-                <div>{val(record.namKy) || ''}</div>
-              </div>
-              <div>
-                <div className="role">{header.bacSyKhamBenh}</div>
-                <div className="space" />
-                <div />
-              </div>
-            </div>
+        <div className="dr-a3grid">
+          <div className="dr-half">
+            <BackLeftBlock record={record} header={header} />
           </div>
           <div className="dr-half">
-            <div className="dr-section-title">TỔNG KẾT BỆNH ÁN</div>
-            <div className="dr-section">
-              <BackRow label="1. Lý do vào viện:" value={record.lyDo} />
-              <BackRow label="2. Quá trình bệnh lý:" value={record.quaTrinhBenhLy} />
-              <BackRow label="3. Tiền sử:" value={record.tienSuBanThan} />
-              <BackRow label="4. Khám toàn thân:" value={record.toanThan} />
-              <BackRow label="5. Chẩn đoán:" value={record.chanDoan} />
-              <BackRow label="6. Xử trí và điều trị:" value={record.xuTri} />
-              <BackRow label="Ghi chú:" value={record.ghiChu} />
-            </div>
+            <BackRightBlock record={record} />
           </div>
         </div>
         <div className="dr-page-no">Hồ sơ {index + 1} — Mặt sau</div>
