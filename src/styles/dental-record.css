@@ -33,11 +33,11 @@
 /* ---- Left half (Front): KẾ HOẠCH ĐIỀU TRỊ ---- */
 .dr-daily-title {
   text-align: center;
-  height: 8mm;
-  line-height: 8mm;
+  height: 9mm;
+  line-height: 9mm;
   margin: 0 0 1mm 0;
   padding: 0;
-  font-size: 20px;
+  font-size: 23px;
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
@@ -45,13 +45,13 @@
 
 .dr-daily-table {
   width: 100%;
-  height: calc(100% - 9mm);
+  height: calc(100% - 10mm);
   border-collapse: collapse;
   table-layout: fixed;
   margin: 0;
   border: 1px solid #222;
-  font-size: 12.2px;
-  line-height: 1.15;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .dr-daily-table thead th {
@@ -83,7 +83,7 @@
 .dr-vital-line {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 13px;
   color: #111;
   white-space: nowrap;
 }
@@ -92,30 +92,30 @@
 .dr-front-admin {
   position: relative;
   height: 100%;
-  font-size: 13.5px;
-  line-height: 1.32;
+  font-size: 15.5px;
+  line-height: 1.4;
 }
 
 .dr-clinic-tl {
   position: absolute;
   left: 0;
   top: 0;
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: 14.5px;
+  line-height: 1.3;
 }
 
 .dr-code-tr {
   position: absolute;
   right: 0;
   top: 0;
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: 14.5px;
+  line-height: 1.3;
   text-align: left;
 }
 
 .dr-main-title {
   text-align: center;
-  font-size: 19px;
+  font-size: 22.5px;
   font-weight: bold;
   line-height: 1.25;
   padding-top: 1mm;
@@ -123,12 +123,12 @@
 
 .dr-section-title {
   font-weight: bold;
-  margin-top: 5px;
-  font-size: 13.5px;
+  margin-top: 6px;
+  font-size: 15.5px;
 }
 
 .dr-row {
-  margin: 2px 0;
+  margin: 3.5px 0;
   display: flex;
   align-items: flex-end;
   gap: 4px;
@@ -137,7 +137,7 @@
 
 .dr-line {
   border-bottom: 1px dotted #222;
-  min-height: 16px;
+  min-height: 18px;
   display: inline-block;
   vertical-align: bottom;
   padding: 0 3px;
@@ -166,7 +166,7 @@
 
 .dr-para-line {
   border-bottom: 1px dotted #333;
-  min-height: 17px;
+  min-height: 19px;
   width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -176,13 +176,13 @@
 
 .dr-vital-box {
   float: right;
-  width: 44mm;
+  width: 48mm;
   border: 1px solid #333;
-  padding: 3px 5px;
+  padding: 4px 6px;
   margin-left: 6px;
   margin-top: 2px;
-  font-size: 11.5px;
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .dr-doituong {
