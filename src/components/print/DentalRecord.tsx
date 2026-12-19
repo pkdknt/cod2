@@ -216,7 +216,7 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
     : `Ngày.......tháng.......năm ${yearText}`;
   return (
     <div className="dr-back-left">
-      <div>
+      <div className="dr-back-top">
         <b>3. Hình vẽ mô tả tổn thương khi vào viện</b>
         <div className="dr-lesion-diagram">
           <div className="dr-lesion-grid">
@@ -257,11 +257,13 @@ function BackLeftBlock({ record, header }: { record: DentalRecord; header: Denta
         ))}
 
         <div className="dr-section-title">6. Đã xử lý của tuyến dưới:</div>
-        {Array.from({ length: 5 }).map((_, r) => (
-          <div key={r} className="dr-para-line">
-            {r === 0 ? val(record.xuTri) : ''}
-          </div>
-        ))}
+        <div className="dr-sec6-lines">
+          {Array.from({ length: 9 }).map((_, r) => (
+            <div key={r} className="dr-para-line">
+              {r === 0 ? val(record.xuTri) : ''}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="dr-outpatient-block">
