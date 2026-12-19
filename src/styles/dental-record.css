@@ -33,11 +33,11 @@
 /* ---- Left half (Front): KẾ HOẠCH ĐIỀU TRỊ ---- */
 .dr-daily-title {
   text-align: center;
-  height: 9.5mm;
-  line-height: 9.5mm;
+  height: 10mm;
+  line-height: 10mm;
   margin: 0 0 1mm 0;
   padding: 0;
-  font-size: 25px;
+  font-size: 27px;
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
@@ -45,13 +45,13 @@
 
 .dr-daily-table {
   width: 100%;
-  height: calc(100% - 10.5mm);
+  height: calc(100% - 11mm);
   border-collapse: collapse;
   table-layout: fixed;
   margin: 0;
   border: 1px solid #222;
-  font-size: 14.8px;
-  line-height: 1.2;
+  font-size: 16px;
+  line-height: 1.22;
 }
 
 .dr-daily-table thead th {
@@ -83,7 +83,7 @@
 .dr-vital-line {
   display: flex;
   justify-content: space-between;
-  font-size: 14px;
+  font-size: 15px;
   color: #111;
   white-space: nowrap;
 }
@@ -92,15 +92,15 @@
 .dr-front-admin {
   position: relative;
   height: 100%;
-  font-size: 16.5px;
-  line-height: 1.42;
+  font-size: 18px;
+  line-height: 1.44;
 }
 
 .dr-clinic-tl {
   position: absolute;
   left: 0;
   top: 0;
-  font-size: 15.5px;
+  font-size: 16.5px;
   line-height: 1.32;
 }
 
@@ -108,14 +108,14 @@
   position: absolute;
   right: 0;
   top: 0;
-  font-size: 15.5px;
+  font-size: 16.5px;
   line-height: 1.32;
   text-align: left;
 }
 
 .dr-main-title {
   text-align: center;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: bold;
   line-height: 1.25;
   padding-top: 1mm;
@@ -124,7 +124,7 @@
 .dr-section-title {
   font-weight: bold;
   margin-top: 6px;
-  font-size: 16.5px;
+  font-size: 18px;
 }
 
 .dr-row {
@@ -176,12 +176,12 @@
 
 .dr-vital-box {
   float: right;
-  width: 52mm;
+  width: 55mm;
   border: 1px solid #333;
   padding: 4px 6px;
   margin-left: 6px;
   margin-top: 2px;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
 }
 
@@ -212,8 +212,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: 17.5px;
+  line-height: 1.42;
 }
 
 .dr-back-top {
@@ -261,7 +261,7 @@
 }
 
 .dr-lesion-label {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 0.7mm;
   white-space: nowrap;
   line-height: 1.1;
@@ -269,10 +269,10 @@
 
 .dr-cleft-note {
   text-align: left;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.22;
   margin-top: 1.5mm;
-  margin-left: 102mm;
+  margin-left: 100mm;
 }
 
 .dr-outpatient-block {
@@ -286,7 +286,7 @@
   gap: 10mm;
   text-align: center;
   margin-top: 8px;
-  font-size: 16px;
+  font-size: 17.5px;
 }
 
 .dr-sign-name {
@@ -301,15 +301,15 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  font-size: 15.5px;
-  line-height: 1.38;
+  font-size: 17px;
+  line-height: 1.4;
   box-sizing: border-box;
 }
 
 .dr-top-title {
   text-align: center;
   font-weight: bold;
-  font-size: 18px;
+  font-size: 20px;
   margin-bottom: 4px;
 }
 
@@ -361,12 +361,12 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 
 .dr-record-table td {
   border: 1px solid #333;
-  font-size: 13.5px;
+  font-size: 14.5px;
   padding: 0;
   font-family: 'Times New Roman', serif;
   vertical-align: top;
@@ -379,7 +379,7 @@
 .dr-rec-title {
   text-align: center;
   font-weight: bold;
-  font-size: 15px;
+  font-size: 16px;
   padding: 3px 4px;
 }
 
@@ -438,7 +438,7 @@
 .dr-rec-person b {
   display: block;
   text-align: center;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .dr-rec-doctor {
@@ -453,17 +453,17 @@
 
 .dr-rec-doctor .date {
   font-style: italic;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .dr-rec-doctor b {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .dr-rec-line {
   text-align: left;
-  font-size: 13.5px;
+  font-size: 14.5px;
 }
 
 .dr-page-no {
