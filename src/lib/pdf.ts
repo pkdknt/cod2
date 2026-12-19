@@ -6,7 +6,7 @@
 
 export interface PdfExportOptions {
   fileName: string;
-  format?: 'a3' | 'a4' | 'a5';
+  format?: 'a3' | 'a4' | 'a5' | 'a6';
   orientation?: 'landscape' | 'portrait';
   scale?: number;
 }

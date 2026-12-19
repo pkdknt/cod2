@@ -1,5 +1,4 @@
-/* Bệnh án Răng Hàm Mặt — A3 landscape, 2 sides (front/back), ported from
-   `Benh_an_RHM_A3_2026 290626.html`. Each sheet = 2 halves (left/right). */
+/* Bệnh án Răng Hàm Mặt — A3 landscape, 2 sides (front/back), faithful to `Benh_an_RHM_A3_2026 290626.html`. */
 
 .dr-sheet {
   width: 420mm;
@@ -9,126 +8,228 @@
   position: relative;
   color: #000;
   box-shadow: 0 3px 15px rgb(15 23 42 / 0.3);
-  padding: 8mm;
+  padding: 9mm;
   font-family: 'Times New Roman', serif;
-  font-size: 11pt;
+  font-size: 14px;
   line-height: 1.35;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.dr-a3grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9mm;
+  height: 100%;
+}
+
+.dr-half {
+  position: relative;
+  height: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 
+/* ---- Left half: KẾ HOẠCH ĐIỀU TRỊ ---- */
+.dr-daily-title {
+  text-align: center;
+  height: 8mm;
+  line-height: 8mm;
+  margin: 0 0 1mm 0;
+  padding: 0;
+  font-size: 20px;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dr-daily-table {
+  width: 100%;
+  height: calc(100% - 9mm);
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0;
+  border: 1px solid #222;
+  font-size: 12.2px;
+  line-height: 1.15;
+}
+
+.dr-daily-table thead th {
+  height: 11mm;
+  border: 1px solid #222;
+  text-align: center;
+  vertical-align: middle;
+  font-weight: bold;
+  background: #fff;
+  padding: 1mm;
+  line-height: 1.15;
+}
+
+.dr-daily-table tbody tr {
+  height: 8.5mm;
+}
+
+.dr-daily-table tbody td {
+  border: 1px solid #222;
+  padding: 0.7mm 1mm;
+  font-family: 'Times New Roman', serif;
+  vertical-align: top;
+  white-space: normal;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.dr-vital-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #111;
+  white-space: nowrap;
+}
+
+/* ---- Right half: BỆNH ÁN NGOẠI TRÚ CHUYÊN KHOA RĂNG HÀM MẶT ---- */
+.dr-front-admin {
+  position: relative;
+  height: 100%;
+  font-size: 13.5px;
+  line-height: 1.32;
+}
+
+.dr-clinic-tl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.dr-code-tr {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.dr-main-title {
+  text-align: center;
+  font-size: 19px;
+  font-weight: bold;
+  line-height: 1.25;
+  padding-top: 1mm;
+}
+
+.dr-section-title {
+  font-weight: bold;
+  margin-top: 4px;
+  font-size: 13.5px;
+}
+
+.dr-row {
+  margin: 2px 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dr-line {
+  border-bottom: 1px dotted #222;
+  min-height: 16px;
+  display: inline-block;
+  vertical-align: bottom;
+  padding: 0 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.dr-inline-full {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.dr-full {
+  width: 100%;
+}
+
+.dr-w-small {
+  min-width: 72px;
+}
+
+.dr-w-med {
+  min-width: 135px;
+}
+
+.dr-para-line {
+  border-bottom: 1px dotted #333;
+  min-height: 17px;
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 1px 3px;
+}
+
+.dr-vital-box {
+  float: right;
+  width: 44mm;
+  border: 1px solid #333;
+  padding: 3px 5px;
+  margin-left: 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.dr-doituong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dr-checkbox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4mm;
+  height: 3.4mm;
+  border: 1px solid #111;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+/* ---- Back sheet shared styles ---- */
 .dr-head {
   text-align: center;
   border-bottom: 1px solid #111;
   padding-bottom: 2mm;
-  margin-bottom: 1mm;
+  margin-bottom: 2mm;
 }
 
-.dr-head .syte {
-  font-size: 11pt;
-}
+.dr-head .syte { font-size: 11pt; }
+.dr-head .pk { font-weight: bold; font-size: 13pt; }
+.dr-head .tieude { font-size: 15pt; font-weight: bold; letter-spacing: 0.5px; margin-top: 1mm; }
+.dr-head .khoa { font-size: 11pt; font-style: italic; }
 
-.dr-head .pk {
-  font-weight: bold;
-  font-size: 13pt;
-}
-
-.dr-head .tieude {
-  font-size: 15pt;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-  margin-top: 1mm;
-}
-
-.dr-head .khoa {
-  font-size: 11pt;
-  font-style: italic;
-}
-
-.dr-grid {
+.dr-grid-back {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6mm;
-  height: calc(297mm - 30mm);
-}
-
-.dr-half {
-  min-width: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 2mm;
-}
-
-.dr-title {
-  text-align: center;
-  font-weight: bold;
-  font-size: 12pt;
-  border: 1px solid #111;
-  background: #f1f5f9;
-  padding: 1mm;
-}
-
-.dr-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 10pt;
-}
-
-.dr-table th,
-.dr-table td {
-  border: 1px solid #111;
-  padding: 0.6mm 1.2mm;
-  vertical-align: top;
-}
-
-.dr-table th {
-  background: #f8fafc;
-  text-align: center;
-  font-weight: bold;
-  font-size: 9.5pt;
-}
-
-.dr-vital {
-  color: #334155;
-  font-size: 9.5pt;
+  height: calc(297mm - 44mm);
 }
 
 .dr-section {
   border: 1px solid #111;
   padding: 2mm;
   margin-bottom: 2mm;
-}
-
-.dr-section-title {
-  font-weight: bold;
-  font-size: 11.5pt;
-  margin-bottom: 1mm;
-}
-
-.dr-row {
-  margin: 0.6mm 0;
-}
-
-.dr-row .lbl {
-  font-weight: bold;
-}
-
-.dr-doi-tuong {
-  display: flex;
-  gap: 5mm;
-  font-size: 10pt;
-  margin-top: 1mm;
-}
-
-.dr-box {
-  display: inline-block;
-  width: 4mm;
-  height: 4mm;
-  border: 1px solid #111;
-  margin-left: 1mm;
-  text-align: center;
-  line-height: 4mm;
-  font-size: 8pt;
 }
 
 .dr-lesion-grid {
@@ -139,7 +240,7 @@
 }
 
 .dr-lesion-box {
-  height: 46mm;
+  height: 44mm;
   border: 1px dotted #333;
   display: flex;
   align-items: center;
@@ -163,17 +264,12 @@
   font-size: 11pt;
 }
 
-.dr-sign .role {
-  font-weight: bold;
-}
-
-.dr-sign .space {
-  height: 16mm;
-}
+.dr-sign .role { font-weight: bold; }
+.dr-sign .space { height: 16mm; }
 
 .dr-page-no {
   position: absolute;
-  bottom: 3mm;
+  bottom: 2.5mm;
   left: 0;
   right: 0;
   text-align: center;
@@ -181,12 +277,10 @@
   color: #64748b;
 }
 
-/* Sheets outside the selected print range / side. */
 .dr-hidden {
   display: none !important;
 }
 
-/* The last visible sheet must not force a trailing blank page. */
 .dr-no-break {
   break-after: auto !important;
   page-break-after: auto !important;
@@ -196,6 +290,9 @@
   .dr-sheet {
     box-shadow: none !important;
     margin: 0 !important;
+    width: 420mm !important;
+    height: 297mm !important;
+    padding: 9mm !important;
     break-after: page;
     page-break-after: always;
   }
@@ -208,7 +305,7 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .dr-sheet .dr-half {
-    break-inside: avoid;
+  .dr-page-no {
+    display: none !important;
   }
 }

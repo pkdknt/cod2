@@ -7,6 +7,7 @@ import { useAppMode } from '@/components/ModeProvider';
 import {
   Activity,
   BarChart3,
+  Camera,
   ClipboardList,
   DollarSign,
   FileBadge,
@@ -34,6 +35,7 @@ export default function Sidebar() {
     { name: 'Số ca BHYT', href: '/so-ca-bhyt', icon: BarChart3 },
     { name: 'SMS nhắc tiêm', href: '/sms-tiem', icon: MessageSquare },
     { name: 'Thẻ Sức Khỏe', href: '/the-xanh', icon: FileBadge },
+    { name: 'Tạo ảnh thẻ', href: '/anh-the', icon: Camera },
     { name: 'Bìa bệnh án', href: '/bia-benh-an', icon: FileText },
     { name: 'Bệnh án RHM', href: '/benh-an-rhm', icon: FileText },
   ];
