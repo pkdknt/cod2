@@ -42,6 +42,12 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
   const [unlockError, setUnlockError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const [codeModalOpen, setCodeModalOpen] = useState(false);
+  const [accessCode, setAccessCode] = useState('');
+  const [deviceName, setDeviceName] = useState('');
+  const [codeError, setCodeError] = useState('');
+  const [codeSubmitting, setCodeSubmitting] = useState(false);
+
   const checkMode = useCallback(async () => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -72,7 +78,17 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
 
     window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       const res = await originalFetch(input, init);
-      if (res.status === 403) {
+      if (res.status === 401) {
+        try {
+          const cloned = res.clone();
+          const data = await cloned.json();
+          if (data?.code === 'NO_SESSION') {
+            setCodeModalOpen(true);
+          }
+        } catch {
+          /* ignore non-JSON 401 */
+        }
+      } else if (res.status === 403) {
         try {
           const cloned = res.clone();
           const data = await cloned.json();
@@ -87,7 +103,38 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
       return res;
     };
 
-    return () => {
+    const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
+
+  return () => {
       window.fetch = originalFetch;
     };
   }, [toast]);
@@ -149,6 +196,37 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
+
   return (
     <ModeContext.Provider
       value={{
@@ -196,6 +274,47 @@ export function ModeProvider({ children }: { children: React.ReactNode }) {
             </Button>
             <Button type="submit" variant="primary" loading={submitting} icon={<KeyRound className="h-4 w-4" />}>
               Mở khóa
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      <Modal
+        open={codeModalOpen}
+        onClose={() => setCodeModalOpen(false)}
+        title="Nhập mã truy cập 6 số"
+        maxWidth="max-w-sm"
+      >
+        <form onSubmit={handleVerifyCode} className="space-y-4">
+          <p className="text-xs leading-relaxed text-ink-soft">
+            Phiên truy cập dữ liệu yêu cầu <strong>mã 6 số</strong> (có hiệu lực trong 12 giờ).
+          </p>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ink-soft">Mã 6 số *</label>
+            <Input
+              inputMode="numeric"
+              maxLength={6}
+              autoFocus
+              placeholder="VD: 123456"
+              value={accessCode}
+              onChange={(e) => setAccessCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="text-center font-mono text-lg font-black tracking-widest"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-ink-soft">Tên thiết bị (tùy chọn)</label>
+            <Input
+              placeholder="VD: Máy quầy tiếp nhận"
+              value={deviceName}
+              onChange={(e) => setDeviceName(e.target.value)}
+            />
+            {codeError && <p className="mt-1.5 text-xs font-semibold text-rose-600">{codeError}</p>}
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={() => setCodeModalOpen(false)}>
+              Đóng
+            </Button>
+            <Button type="submit" variant="primary" loading={codeSubmitting} icon={<KeyRound className="h-4 w-4" />}>
+              Xác nhận
             </Button>
           </div>
         </form>
@@ -268,12 +387,74 @@ export function ViewOnlyGuard({ children }: { children: React.ReactNode }) {
     el.addEventListener('change', blockAction, true);
     el.addEventListener('submit', blockSubmit, true);
 
-    return () => {
+    const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
+
+  return () => {
       el.removeEventListener('click', blockAction, true);
       el.removeEventListener('change', blockAction, true);
       el.removeEventListener('submit', blockSubmit, true);
     };
   }, [isLocked, openUnlockModal, toast]);
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
 
   return (
     <div ref={containerRef} className="relative z-10 h-full flex flex-col gap-3">
@@ -309,7 +490,38 @@ export function ModeHeaderControls() {
   if (loading) return null;
 
   if (isAdmin) {
-    return (
+    const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
+
+  return (
       <div className="flex items-center gap-2">
         <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-700">
           <ShieldCheck className="h-3.5 w-3.5" /> Chế độ Quản lý
@@ -336,6 +548,37 @@ export function ModeHeaderControls() {
       </div>
     );
   }
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = accessCode.trim();
+    if (!/^\d{6}$/.test(cleaned)) {
+      setCodeError('Vui lòng nhập đủ 6 chữ số.');
+      return;
+    }
+    setCodeSubmitting(true);
+    setCodeError('');
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: cleaned, deviceName: deviceName.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCodeError(data.message || 'Mã xác thực không hợp lệ.');
+        return;
+      }
+      setAccessCode('');
+      setCodeModalOpen(false);
+      toast('Đã xác thực phiên 12 giờ thành công.', 'success');
+      window.location.reload();
+    } catch {
+      setCodeError('Không thể kết nối máy chủ.');
+    } finally {
+      setCodeSubmitting(false);
+    }
+  };
 
   return (
     <div className="flex items-center gap-2">
