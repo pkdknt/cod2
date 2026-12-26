@@ -63,87 +63,89 @@ export const DATA = {
     {
       id: "P5_3",
       vaccine: "Abhayrab",
-      disease: "1.Dại",
-      object: "Người bình thường chưa tiêm",
+      disease: "1.Dại (Dự phòng sau phơi nhiễm - Tiêm bắp IM)",
+      object: "Người chưa tiêm hoặc tiêm chưa đầy đủ (Phác đồ Essen 5 mũi IM)",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)",
+        "Mũi 1: Ngày 0 (tiêm ngay khi đến cơ sở y tế)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3)\nMũi 3: 7 ngày sau mũi 1 (Ngày 7)\nMũi 4: 14 ngày sau mũi 1 (Ngày 14)\nMũi 5: 28 ngày sau mũi 1 (Ngày 28)\nNote: Phơi nhiễm độ III cần phối hợp huyết thanh kháng dại / kháng thể đơn dòng theo chỉ định.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "Tiêm bắp sâu (0,5 ml hoặc 1 ml/liều) - Người lớn và trẻ từ 2 tuổi: Cơ delta cánh tay; Trẻ dưới 2 tuổi: Mặt trước ngoài đùi",
       sourceRow: 5,
     },
     {
       id: "P5_4",
-      vaccine: " Abhayrab",
-      disease: "2.Dại",
-      object: "Suy giảm miễn dịch",
+      vaccine: "Abhayrab",
+      disease: "2.Dại (Dự phòng sau phơi nhiễm - Tiêm trong da ID)",
+      object: "Người chưa tiêm hoặc tiêm chưa đầy đủ (Phác đồ 2-2-2-0-2 ID)",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)\nMũi 5: 14 ngày sau mũi 4 (ngày 28)",
+        "Mũi 1: Ngày 0 (tiêm 0,1 ml tại 2 vị trí cơ delta trái/phải)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3 – tiêm 0,1 ml tại 2 vị trí)\nMũi 3: 7 ngày sau mũi 1 (Ngày 7 – tiêm 0,1 ml tại 2 vị trí)\nMũi 4: 28 ngày sau mũi 1 (Ngày 28 – tiêm 0,1 ml tại 2 vị trí)\nNote: Tổng 4 lần đến tiêm (8 vị trí). Phải tạo được nốt phồng trong da.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "Tiêm trong da 0,1 ml/vị trí tại 2 vùng cơ delta cánh tay trái và phải",
       sourceRow: 5,
     },
     {
       id: "P5_5",
       vaccine: "Abhayrab",
-      disease: "3.Dại",
-      object: "Đã tiêm trước đó",
-      schedule: "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)",
+      disease: "3.Dại (Sau phơi nhiễm - Đã tiêm đầy đủ trước đó)",
+      object: "Người đã hoàn thành đầy đủ phác đồ dại trước đó (IM hoặc ID)",
+      schedule:
+        "Mũi 1: Ngày 0 (lần tiêm đầu tiên sau phơi nhiễm)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3)\nNote: Không cần tiêm huyết thanh kháng dại nếu có hồ sơ xác nhận đã tiêm đầy đủ.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "IM: 0,5 ml hoặc 1 ml/liều (cơ delta / mặt trước ngoài đùi trẻ nhỏ); ID: 0,1 ml tại 1 vị trí cơ delta cánh tay",
       sourceRow: 5,
     },
     {
       id: "P5_6",
       vaccine: "Abhayrab",
-      disease: "4.Dại",
-      object: "Phơi nhiễm độ III (vết cắn chảy máu da/niêm mạc)",
+      disease: "4.Dại (Dự phòng trước phơi nhiễm - IM hoặc ID)",
+      object: "Người chưa từng tiêm vắc xin dại, có nguy cơ cao tiếp xúc virus dại",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)",
+        "Mũi 1: Ngày 0 (lần tiêm đầu tiên)\nMũi 2: 7 ngày sau mũi 1 (Ngày 7)\nMũi 3: 28 ngày sau mũi 1 (Ngày 21 hoặc Ngày 28)\nNote: Nguy cơ nghề nghiệp liên tục cần theo dõi hiệu giá kháng thể (< 0,5 IU/ml thì tiêm nhắc).",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "IM: 0,5 ml hoặc 1 ml/liều (cơ delta / đùi trẻ < 2 tuổi); ID: 0,1 ml tại 1 vị trí cơ delta cánh tay",
       sourceRow: 5,
     },
     {
       id: "P6_7",
       vaccine: "Indirab",
-      disease: "1.Dại",
-      object: "Người bình thường chưa tiêm",
+      disease: "1.Dại (Dự phòng sau phơi nhiễm - Tiêm bắp IM)",
+      object: "Người chưa tiêm hoặc chưa hoàn thành phác đồ (Phác đồ 5 mũi IM)",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)",
+        "Mũi 1: Ngày 0 (tiêm ngay khi đến cơ sở y tế)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3)\nMũi 3: 7 ngày sau mũi 1 (Ngày 7)\nMũi 4: 14 ngày sau mũi 1 (Ngày 14)\nMũi 5: 28 ngày sau mũi 1 (Ngày 28)\nNote: Phơi nhiễm độ III cần bác sĩ đánh giá chỉ định RIG hoặc kháng thể đơn dòng.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "Tiêm bắp sâu theo quy cách lọ - Người lớn và trẻ lớn: Cơ delta cánh tay; Trẻ dưới 2 tuổi: Mặt trước ngoài đùi",
       sourceRow: 6,
     },
     {
       id: "P6_8",
       vaccine: "Indirab",
-      disease: "2.Dại",
-      object: "Suy giảm miễn dịch",
+      disease: "2.Dại (Dự phòng sau phơi nhiễm - Tiêm trong da ID)",
+      object: "Người chưa tiêm hoặc chưa hoàn thành phác đồ (Phác đồ 2-2-2-0-2 ID)",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)\nMũi 5: 14 ngày sau mũi 4 (ngày 28)",
+        "Mũi 1: Ngày 0 (tiêm 0,1 ml tại 2 vị trí cơ delta trái/phải)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3 – tiêm 0,1 ml tại 2 vị trí)\nMũi 3: 7 ngày sau mũi 1 (Ngày 7 – tiêm 0,1 ml tại 2 vị trí)\nMũi 4: 28 ngày sau mũi 1 (Ngày 28 – tiêm 0,1 ml tại 2 vị trí)\nNote: Tổng 4 lần đến tiêm (8 vị trí). Phải tạo được nốt phồng trong da.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "Tiêm trong da 0,1 ml/vị trí tại 2 vùng da phía trên cơ delta cánh tay trái và phải",
       sourceRow: 6,
     },
     {
       id: "P6_9",
       vaccine: "Indirab",
-      disease: "3.Dại",
-      object: "Đã tiêm trước đó",
-      schedule: "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)",
+      disease: "3.Dại (Sau phơi nhiễm - Đã tiêm đầy đủ trước đó)",
+      object: "Đã tiêm đầy đủ trước đó (mũi cuối không quá 5 năm)",
+      schedule:
+        "Mũi 1: Ngày 0 (lần tiêm đầu tiên sau phơi nhiễm)\nMũi 2: 3 ngày sau mũi 1 (Ngày 3)\nNote: Không cần tiêm huyết thanh kháng dại nếu đã hoàn thành phác đồ trước đó.",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "IM: theo quy cách lọ tại cơ delta; ID: 0,1 ml tại 2 vị trí cơ delta trái và phải (tổng 4 vị trí)",
       sourceRow: 6,
     },
     {
       id: "P6_10",
       vaccine: "Indirab",
-      disease: "4.Dại",
-      object: "Phơi nhiễm độ III (vết cắn chảy máu da/niêm mạc)",
+      disease: "4.Dại (Dự phòng trước phơi nhiễm - IM hoặc ID)",
+      object: "Người có nguy cơ cao tiếp xúc virus dại, chưa từng tiêm",
       schedule:
-        "Mũi 1: Tiêm lần đầu (ngày 0)\nMũi 2: 3 ngày sau mũi 1 (ngày 3)\nMũi 3: 4 ngày sau mũi 2 (ngày 7)\nMũi 4: 7 ngày sau mũi 3 (ngày 14)",
+        "Mũi 1: Ngày 0 (lần tiêm đầu tiên)\nMũi 2: 7 ngày sau mũi 1 (Ngày 7)\nMũi 3: 28 ngày sau mũi 1 (Ngày 28)",
       route:
-        "Tiêm bắp (hoặc tiêm dưới da) - TE: Tiêm khu vực 2 bên phía trước ngoài của bắp đùi. - Người lớn: vùng cơ Delta hoặc tiêm dưới da",
+        "IM: theo quy cách lọ (cơ delta / đùi trẻ < 2 tuổi); ID: 0,1 ml tại 2 vị trí cơ delta trái và phải (tổng 6 vị trí)",
       sourceRow: 6,
     },
     {
@@ -237,12 +239,23 @@ export const DATA = {
     {
       id: "P16_20",
       vaccine: "Heberbiovac",
-      disease: "Viêm gan B",
-      object: "Trẻ từ 2 tuổi - Người lớn ( Chưa có kháng thể )",
+      disease: "1.Viêm gan B (Liều 10 mcg/0,5 ml)",
+      object: "Trẻ sơ sinh và trẻ em dưới 10 tuổi",
       schedule:
-        " Mũi 1: Lần tiêm đầu tiên \nMũi 2: 1 tháng sau mũi 1\nMũi 3: 6 tháng sau mũi 1\nMũi 4: 5 năm sau mũi 1 ( Có thể xét nghiệm kiểm tra kháng thể trước khi tiêm nhắc )",
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 1 tháng sau mũi 1\nMũi 3: 6 tháng sau mũi 1 (tức 5 tháng sau mũi 2)",
       route:
-        "Tiêm bắp sâu cơ delta Trẻ nhỏ tiêm ở mặt trước ngoài của đùi",
+        "Tiêm bắp sâu 0,5 ml (Trẻ sơ sinh và dưới 1 tuổi: mặt trước ngoài đùi; Trẻ trên 1 tuổi: vùng cơ delta cánh tay)",
+      sourceRow: 16,
+    },
+    {
+      id: "P16_20_ADULT",
+      vaccine: "Heberbiovac",
+      disease: "2.Viêm gan B (Liều 20 mcg/1 ml)",
+      object: "Trẻ em từ đủ 10 tuổi trở lên và người lớn",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 1 tháng sau mũi 1\nMũi 3: 6 tháng sau mũi 1 (tức 5 tháng sau mũi 2)",
+      route:
+        "Tiêm bắp sâu 1 ml (Vùng cơ delta cánh tay)",
       sourceRow: 16,
     },
     {
@@ -302,38 +315,41 @@ export const DATA = {
       id: "P22_26",
       vaccine: "Jeev 3mcg/0.5ml",
       disease: "3.Viêm não Nhật Bản",
-      object: "Trên 1 tuổi đến dưới 3 tuổi",
-      schedule: "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 1 tháng sau mũi 1",
-      route: "Tiêm bắp vào vùng trước đùi",
+      object: "Trẻ từ đủ 12 tháng đến đủ 36 tháng tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 28 ngày sau mũi 1 (sau mũi 1 ít nhất 28 ngày)\nNote: Không có lịch tiêm nhắc thường quy cho nhóm tuổi này trong phác đồ cơ bản.",
+      route: "Tiêm bắp 0,5 ml (Vùng trước bên đùi)",
       sourceRow: 22,
     },
     {
       id: "P23_27",
       vaccine: "Jeev 6mcg/0.5ml",
       disease: "4.Viêm não Nhật Bản",
-      object: "Trên 3 tuổi đến dưới 49 tuổi",
-      schedule: "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 1 tháng sau mũi 1",
-      route: "Tiêm bắp cơ delta cánh tay",
+      object: "Trẻ trên 36 tháng đến người lớn đủ 49 tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 28 ngày sau mũi 1 (sau mũi 1 ít nhất 28 ngày)\nNote: Mũi nhắc: Người từ đủ 18 đến 49 tuổi có nguy cơ cao tiêm 1 mũi nhắc sau mũi 2 khoảng 12 tháng theo chỉ định.",
+      route:
+        "Tiêm bắp 0,5 ml (Trẻ nhỏ: vùng trước bên đùi; Trẻ lớn và người lớn: vùng cơ delta cánh tay)",
       sourceRow: 23,
     },
     {
       id: "P24_28",
       vaccine: "Jevax/0.5ml",
       disease: "1.Viêm não Nhật Bản",
-      object: "Trên 12 tháng tuổi đến dưới 36 tháng tuổi",
+      object: "Trẻ từ đủ 12 tháng đến dưới 36 tháng tuổi",
       schedule:
-        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 2 tuần sau mũi 1\nMũi 3: 1 năm sau mũi 1\nMũi 4: 3 năm sau mũi 1",
-      route: "Tiêm dưới da 0,5ml",
+        "Mũi 1: Lần tiêm đầu tiên (khi trẻ đủ 12 tháng tuổi)\nMũi 2: 2 tuần sau mũi 1 (sau mũi 1 từ 7–14 ngày)\nMũi 3: 1 năm sau mũi 1\nMũi 4: 3 năm sau mũi 3 (tiêm nhắc mỗi 3 năm sau khi hoàn thành 3 mũi cơ bản)",
+      route: "Tiêm dưới da 0,5 ml (Mặt ngoài phía trên cánh tay)",
       sourceRow: 24,
     },
     {
       id: "P25_29",
       vaccine: "Jevax/1ml",
       disease: "2.Viêm não Nhật Bản",
-      object: "Trên 36 tháng tuổi - Người lớn",
+      object: "Trẻ từ đủ 36 tháng tuổi trở lên - Người lớn",
       schedule:
-        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 2 tuần sau mũi 1\nMũi 3: 1 năm sau mũi 1\nMũi 4: 3 năm sau mũi 1",
-      route: "Tiêm dưới da 1ml",
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 2 tuần sau mũi 1 (sau mũi 1 từ 7–14 ngày)\nMũi 3: 1 năm sau mũi 1\nMũi 4: 3 năm sau mũi 3 (tiêm nhắc mỗi 3 năm sau khi hoàn thành 3 mũi cơ bản)",
+      route: "Tiêm dưới da 1 ml (Mặt ngoài phía trên cánh tay)",
       sourceRow: 25,
     },
     {
@@ -341,9 +357,11 @@ export const DATA = {
       vaccine: "Menactra",
       disease:
         "1.Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu khuẩn nhóm A,C,Y,W-135",
-      object: "Từ 9 tháng dưới 24 tháng tuổi",
-      schedule: "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 3 tháng sau mũi 1",
-      route: "Tiêm bắp cơ delta Hoặc mặt trước ngoài của đùi",
+      object: "Từ đủ 9 tháng đến dưới 24 tháng tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên (khi trẻ đủ 9 tháng tuổi)\nMũi 2: 3 tháng sau mũi 1 (cách mũi 1 ít nhất 3 tháng)",
+      route:
+        "Tiêm bắp 0,5 ml (Trẻ nhỏ: mặt trước ngoài đùi; Trẻ lớn và người lớn: vùng cơ delta cánh tay)",
       sourceRow: 26,
     },
     {
@@ -351,20 +369,22 @@ export const DATA = {
       vaccine: "Menactra",
       disease:
         "2.Viêm màng não, nhiễm khuẩn huyết, viêm phổi do não mô cầu khuẩn nhóm A,C,Y,W-135",
-      object: "Từ 2 tuổi đến 55 tuổi",
-      schedule: "1 liều duy nhất",
-      route: "Tiêm bắp cơ delta",
+      object: "Từ đủ 24 tháng đến 55 tuổi",
+      schedule:
+        "Mũi 1: 1 liều duy nhất (không cần tiêm mũi 2 thường quy đối với người khỏe mạnh)\nNote: Người 15–55 tuổi vẫn tiếp tục có nguy cơ có thể tiêm 1 mũi nhắc lại nếu đã cách liều trước ít nhất 4 năm.",
+      route:
+        "Tiêm bắp 0,5 ml (Vùng cơ delta cánh tay; trẻ nhỏ: mặt trước ngoài đùi)",
       sourceRow: 27,
     },
     {
       id: "P28_32",
-      vaccine: "Pemtaxim",
+      vaccine: "Pentaxim",
       disease:
-        "Bạch hầu, ho gà, uốn ván, bại liệt và Hib ( 5 trong 1 ) ( Tiêm ở trạm Y Tế )",
-      object: "2 tháng tuổi",
+        "Bạch hầu, ho gà, uốn ván, bại liệt và Hib (5 trong 1)",
+      object: "Trẻ từ 2 tháng tuổi",
       schedule:
-        "Mũi 1: lần tiêm đầu tiên.\nMũi 2: 1 tháng sau mũi 1.\nMũi 3: 1 tháng sau mũi 2.\nMũi 4: 12 tháng sau mũi 1 ( trên 1 tuổi )",
-      route: "Tiêm bắp 0,5ml mặt trước ngoài đùi",
+        "Mũi 1: Lần tiêm đầu tiên (khi trẻ đủ 2 tháng tuổi)\nMũi 2: 1 tháng sau mũi 1 (cách mũi 1 từ 1–2 tháng)\nMũi 3: 1 tháng sau mũi 2 (cách mũi 2 từ 1–2 tháng)\nMũi 4: 12 tháng sau mũi 3 (tiêm nhắc lại sau 3 mũi cơ bản khoảng 1 năm, thường lúc 16–18 tháng tuổi)",
+      route: "Tiêm bắp 0,5 ml (Mặt trước ngoài đùi đối với trẻ nhỏ)",
       sourceRow: 28,
     },
     {
@@ -509,11 +529,12 @@ export const DATA = {
     {
       id: "P42_46",
       vaccine: "VA-Mengoc-BC",
-      disease: "Viêm màng não, não mô cầu",
-      object: "Từ 6 tháng tuổi đến 45 tuổi",
-      schedule: "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 2 tháng sau mũi 1",
+      disease: "Viêm màng não, não mô cầu nhóm B và C",
+      object: "Trẻ từ đủ 6 tháng tuổi đến 45 tuổi",
+      schedule:
+        "Mũi 1: Lần tiêm đầu tiên\nMũi 2: 6 tuần sau mũi 1 (sau mũi 1 từ 6–8 tuần, tức 42–56 ngày)\nNote: Không cần tiêm nhắc lại thường quy sau khi hoàn thành đủ 2 mũi cơ bản.",
       route:
-        "Tiêm bắp sâu cơ delta cánh tay Trẻ nhỏ tiêm ở mặt trước ngoài của đùi",
+        "Tiêm bắp sâu 0,5 ml (Trẻ nhỏ: mặt trước ngoài đùi; Trẻ lớn và người lớn: vùng cơ delta cánh tay)",
       sourceRow: 42,
     },
     {
@@ -697,7 +718,7 @@ export const DATA = {
     },
   ],
   vaccines: [
-    "Bạch hầu, ho gà, uốn ván, bại liệt và Hib - Pemtaxim",
+    "Bạch hầu, ho gà, uốn ván, bại liệt và Hib - Pentaxim",
     "Bạch hầu, ho gà, uốn ván, bại liệt, Hib và VGB - Hexaxim",
     "Bạch hầu, ho gà, uốn ván, bại liệt, Hib và VGB - Infanrix Hexa",
     "Cúm mùa - GCFLU Quadrivalent",
@@ -866,20 +887,20 @@ export function parseAgeRange(text: string): { min: number | null; max: number |
     if (max === null || m > max) max = m;
   }
   
-  const mRange = t.match(/(?:tu(?:\s+tron)?|tren|duoc)\s*(\d+(?:[.,]\d+)?)\s*(?:den|toi|-)\s*(?:duoi\s*)?(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/);
+  const mRange = t.match(/(?:tu(?:\s+tron|\s+du)?|tren|duoc)\s*(\d+(?:[.,]\d+)?)\s*(?:den|toi|-)\s*(?:(?:duoi|du)\s*)?(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/);
   if (mRange) {
     setMin(parseFloat(mRange[1].replace(",", ".")), mRange[3]);
     setMax(parseFloat(mRange[2].replace(",", ".")), mRange[3]);
   }
   
   for (const m of t.matchAll(
-    /(?:tu(?:\s+tron)?|tren|duoc|sau|>=)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
+    /(?:tu(?:\s+tron|\s+du)?|tren|duoc|sau|>=)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
   )) {
     setMin(parseFloat(m[1].replace(",", ".")), m[2]);
   }
 
   for (const m of t.matchAll(
-    /(?:duoi|<|den duoi|toi duoi|den|toi|-)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
+    /(?:duoi|<|den duoi|toi duoi|den du|toi du|den|toi|-)\s*(\d+(?:[.,]\d+)?)\s*(tuan|thang|nam|tuoi)/g
   )) {
     setMax(parseFloat(m[1].replace(",", ".")), m[2]);
   }

@@ -6,7 +6,7 @@ export interface DefaultVaccine {
 }
 
 export const DEFAULT_VACCINES: DefaultVaccine[] = [
-  { name: "Bạch hầu, ho gà, uốn ván, bại liệt và Hib - Pemtaxim", unit: "Mũi", price: 790000, checkupPrice: 70000 },
+  { name: "Bạch hầu, ho gà, uốn ván, bại liệt và Hib - Pentaxim", unit: "Mũi", price: 790000, checkupPrice: 70000 },
   { name: "Bạch hầu, ho gà, uốn ván, bại liệt, Hib và VGB - Hexaxim", unit: "Mũi", price: 1045000, checkupPrice: 70000 },
   { name: "Bạch hầu, ho gà, uốn ván, bại liệt, Hib và VGB - Infanrix Hexa", unit: "Mũi", price: 1045000, checkupPrice: 70000 },
   { name: "Cúm mùa - GCFLU Quadrivalent", unit: "Mũi", price: 350000, checkupPrice: 70000 },
