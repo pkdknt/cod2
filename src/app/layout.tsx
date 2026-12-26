@@ -9,8 +9,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Quản lý Tiêm Chủng - Nhơn Tâm Clinic",
-  description: "Hệ thống quản lý khách hàng tiêm chủng và bảng giá vắc xin",
+  title: "CSKH NHƠN TÂM",
+  description: "Hệ thống CSKH Nhơn Tâm - Quản lý tiêm chủng, BHYT, chuyển viện và tiện ích phòng khám",
 };
 
 export default function RootLayout({

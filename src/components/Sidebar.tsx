@@ -50,8 +50,8 @@ export default function Sidebar() {
             <Activity className="h-4.5 w-4.5" />
           </div>
           <div>
-            <h1 className="font-semibold text-xs tracking-wider text-white">NHƠN TÂM CLINIC</h1>
-            <span className="text-[9px] text-teal-500 font-bold uppercase tracking-widest block -mt-0.5">Tiêm Chủng</span>
+            <h1 className="font-semibold text-xs tracking-wider text-white">CSKH NHƠN TÂM</h1>
+            <span className="text-[9px] text-teal-500 font-bold uppercase tracking-widest block -mt-0.5">Phòng khám Đa khoa</span>
           </div>
         </div>
 

@@ -22,7 +22,7 @@ export default function DashboardLayout({
             <div className="flex items-center gap-2 min-w-0">
               <Activity className="h-4 w-4 md:h-5 md:w-5 text-teal-600 shrink-0" />
               <h2 className="font-semibold text-slate-800 text-sm md:text-base tracking-tight truncate">
-                Hệ Thống Quản Lý Tiêm Chủng
+                CSKH NHƠN TÂM
               </h2>
             </div>
             <div className="flex items-center gap-3 shrink-0">
